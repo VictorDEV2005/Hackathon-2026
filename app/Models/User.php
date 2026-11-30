@@ -14,6 +14,16 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    public function organizations(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(\App\Models\Organization::class)->withPivot('role')->withTimestamps();
+    }
+
+    public function activeOrganization(): ?\App\Models\Organization
+    {
+        return $this->organizations()->first();
+    }
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
