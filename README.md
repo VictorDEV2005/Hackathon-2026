@@ -22,6 +22,16 @@ El repositorio contiene una base Laravel con un catálogo de presas de demostrac
 
 PHP con Laravel, PostgreSQL, Blade y Vite para la futura implementación. El prototipo de esta etapa usa datos ficticios coherentes.
 
+## Iniciar la aplicación
+
+Con las dependencias de PHP y Node instaladas y `.env` configurado con una clave de aplicación, ejecuta desde la raíz:
+
+```bash
+npm run start
+```
+
+Este comando compila los estilos y scripts y luego inicia Laravel en el puerto 8000; deja la terminal abierta. En una instalación local visita `http://127.0.0.1:8000`; en VS Code remoto abre el puerto 8000 desde la pestaña **Ports** y usa la URL reenviada. Si editas CSS o JavaScript y quieres recarga en vivo, ejecuta `npm run dev` en otra terminal en lugar de `npm run start`.
+
 ## Flujo de ramas
 
 - `main` es la rama predeterminada y recibe las versiones listas desde `DevOps`.
