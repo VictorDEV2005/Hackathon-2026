@@ -25,4 +25,4 @@ Laravel 13, PHP 8.3 o posterior, PostgreSQL, Blade y Vite. La raíz contiene el 
 
 ## Flujo de ramas
 
-Realiza los cambios en `desarrollo`. Abre la integración hacia `develop` al completar el incremento y usa `develop` → `main` para publicar una versión aceptada. La última verificación dejó pendiente publicar `develop` en GitHub. Confirma que la rama remota esté disponible antes de abrir el primer PR.
+Usa `DevOps` como rama de integración. Crea las nuevas ramas de trabajo desde `DevOps`. Al completar un incremento, abre el PR de la rama de trabajo hacia `DevOps`. Para publicar una versión aceptada, abre el PR de `DevOps` hacia `main`.

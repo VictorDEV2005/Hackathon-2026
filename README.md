@@ -21,3 +21,9 @@ El repositorio contiene una base Laravel con un catálogo de presas de demostrac
 ## Stack
 
 PHP con Laravel, PostgreSQL, Blade y Vite para la futura implementación. El prototipo de esta etapa usa datos ficticios coherentes.
+
+## Flujo de ramas
+
+- `main` es la rama predeterminada y recibe las versiones listas desde `DevOps`.
+- `DevOps` es la rama de integración y recibe los PR de las ramas de trabajo.
+- Crea cada rama de trabajo desde `origin/DevOps` actualizado. Al abrir un PR de trabajo en GitHub, elige `DevOps` como rama base.

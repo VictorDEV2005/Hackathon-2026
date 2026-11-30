@@ -33,4 +33,4 @@ Marca una tarea al verificar su resultado. Las referencias entre paréntesis ind
 ## 5 · Entrega
 
 - [ ] **T-015** Completar datos de demostración y ejecutar la guía de aceptación en una base aislada. Verificar pruebas, Pint y compilación. (T-012, T-014)
-- [ ] **T-016** Actualizar README y guía local al cambiar la entrada empresarial. Confirmar la rama remota `develop` y preparar la integración `desarrollo` → `develop`. (T-015)
+- [ ] **T-016** Actualizar README y guía local al cambiar la entrada empresarial. Preparar el PR del incremento hacia `DevOps`. (T-015)
