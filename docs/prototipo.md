@@ -1,6 +1,6 @@
 # Rediseño del prototipo de HidroMap
 
-El dashboard empresarial es el punto de entrada. La instalación puede ser una fábrica, un hotel, un hospital, una planta de tratamiento u otro sitio que utilice agua. El acceso muestra infraestructura hídrica empresarial y el eslogan «Gestiona el agua, protege el futuro».
+La página pública es el punto de entrada para visitantes. Tras iniciar sesión, la entrada al espacio de trabajo es el dashboard empresarial. La instalación puede ser una fábrica, un hotel, un hospital, una planta de tratamiento u otro sitio que utilice agua. El acceso muestra infraestructura hídrica empresarial y el eslogan «Gestiona el agua, protege el futuro».
 
 ## Navegación
 
@@ -13,7 +13,7 @@ El dashboard empresarial es el punto de entrada. La instalación puede ser una f
 
 Mantén en la barra superior la ruta de navegación, el selector de instalación, el periodo cuando corresponda, las notificaciones, la empresa y el perfil. El selector permite cambiar entre toda la empresa y una instalación.
 
-La raíz muestra el inicio de sesión para visitantes y redirige al dashboard empresarial cuando hay una sesión válida. El formulario pide correo y contraseña. La aplicación usa la única membresía activa o muestra los nombres de las empresas disponibles si la cuenta tiene varias. Las rutas internas requieren autenticación. El menú lateral se puede contraer en escritorio y abrir/cerrar en móvil. Los flujos conectados muestran las instalaciones autorizadas de la organización activa.
+La raíz siempre muestra la página pública. El botón «Ingresar al sistema» lleva al formulario de correo y contraseña o abre el dashboard si ya hay una sesión válida. La aplicación usa la única membresía activa o muestra los nombres de las empresas disponibles si la cuenta tiene varias. Las rutas internas requieren autenticación. El menú lateral se puede contraer en escritorio y abrir/cerrar en móvil. Los flujos conectados muestran las instalaciones autorizadas de la organización activa.
 
 El dashboard y las pantallas de Gestión Ambiental y Servicios Avanzados contienen ejemplos visuales ficticios para facilitar la revisión de los recorridos y estados. Los módulos de otras asignaciones no implementan todavía operaciones, persistencia, permisos, descarga de informes ni integraciones. La pantalla HidroMap 3D muestra expresamente el estado cuando el servicio no está habilitado. Las pantallas visuales sirven como referencia para alinear el prototipo en Figma; no actualizan el archivo de Figma automáticamente.
 

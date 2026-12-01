@@ -11,7 +11,7 @@ use App\Http\Controllers\WaterController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [EnvironmentalSessionController::class, 'create']);
+Route::get('/', LandingController::class)->name('home');
 Route::get('/inicio', LandingController::class)->name('landing');
 Route::middleware('auth')->group(function (): void {
     Route::get('/hidromap-3d/modelo/{facility}', [SurveyModelController::class, 'show'])
