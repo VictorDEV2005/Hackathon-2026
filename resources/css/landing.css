@@ -1,0 +1,47 @@
+body {
+    margin: 0;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    margin: 4px;
+}
+
+.btn-primary {
+    background: white;
+    color: var(--navy);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+.hero {
+    background: linear-gradient(135deg, var(--navy), var(--teal));
+    color: white;
+    padding: 96px 24px;
+}
+
+.hero-content {
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: 48px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    color: white;
+}
+
+.hero p {
+    font-size: 18px;
+    margin: 0 0 32px;
+}
