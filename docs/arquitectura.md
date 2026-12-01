@@ -32,3 +32,11 @@ docs/                     Documentación del proyecto
 - **surveys**, **survey_assets** y **risk_zones**. Son recursos opcionales de HydroMap 3D vinculados a la instalación.
 
 Usa claves foráneas e índices para las relaciones consultadas y para el alcance por organización. Define las unidades en el modelo y conserva fechas en UTC con presentación local. Separa el estado de verificación de la alerta del estado de atención de la incidencia.
+
+## Estado actual de medidores y consumo (prototipo)
+
+- Esquema implementado: `facilities`, `facility_areas`, `meters` y `meter_readings` (unicidad por medidor y fecha). Aún no existen `organizations` ni alcance por organización.
+- El consumo de una lectura es su diferencia contra la anterior; las líneas base (primera lectura o reinicio) no suman. `App\Services\ConsumptionSummary` calcula totales, costo, variación, proyección y desglose a partir de esas filas, y `App\Actions\RecordMeterReading` valida y guarda cada captura dentro de una transacción.
+- La tarifa (`rate_per_m3`) y la meta mensual (`monthly_target_m3`) salen de `config/hydromap.php` como valores de demostración hasta que la configuración se persista.
+- `MeterSeeder` carga datos ficticios y reemplaza las lecturas de MED-001, MED-021 y MED-034. Las pantallas toman como mes de referencia el de la lectura más reciente.
+- Desviación temporal: `APP_TIMEZONE` es `America/Mexico_City` y las fechas se guardan en hora local, no en UTC. Falta convertir en la presentación y al capturar.

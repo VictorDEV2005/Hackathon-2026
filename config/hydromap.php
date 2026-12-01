@@ -14,6 +14,9 @@ return [
         'current-quarter' => 'Este trimestre · T4 2026',
         'current-year' => 'Este año · 2026',
     ],
+    // Valores de demostración. Pasarán a la configuración persistida (metas y tarifas).
+    'rate_per_m3' => 20.0,
+    'monthly_target_m3' => 13500.0,
     'navigation' => [
         [
             'label' => 'General',

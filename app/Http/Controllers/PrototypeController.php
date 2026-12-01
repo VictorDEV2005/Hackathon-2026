@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Meter;
+use App\Services\ConsumptionSummary;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 
 class PrototypeController extends Controller
@@ -87,23 +90,16 @@ class PrototypeController extends Controller
         ],
     ];
 
-    public function show(string $section): View
+    public function show(string $section, ConsumptionSummary $summary): View
     {
         abort_unless(isset(self::PAGES[$section]), 404);
 
         return view('prototype.show', [
             'page' => ['slug' => $section, ...self::PAGES[$section]],
-            'dashboardMetrics' => [
-                ['label' => 'Consumo del periodo', 'value' => '8,420 m³', 'detail' => '↓ 6.4% vs. periodo anterior', 'tone' => 'positive'],
-                ['label' => 'Costo estimado', 'value' => '$126,300 MXN', 'detail' => '3 instalaciones', 'tone' => 'neutral'],
-                ['label' => 'Avance de meta', 'value' => '72%', 'detail' => 'Meta mensual: 11,700 m³', 'tone' => 'positive'],
-                ['label' => 'Descargas evaluadas', 'value' => '92%', 'detail' => '1 resultado pendiente', 'tone' => 'notice'],
-            ],
-            'dashboardInstallations' => [
-                ['name' => 'Planta Querétaro', 'region' => 'Querétaro', 'consumption' => '3,840 m³', 'status' => 'En seguimiento', 'tone' => 'notice'],
-                ['name' => 'Hotel Bahía', 'region' => 'Quintana Roo', 'consumption' => '2,910 m³', 'status' => 'Dentro de meta', 'tone' => 'positive'],
-                ['name' => 'Hospital Verde', 'region' => 'Guanajuato', 'consumption' => '1,670 m³', 'status' => 'Dentro de meta', 'tone' => 'positive'],
-            ],
+            'summary' => $section === 'dashboard' ? $summary->forMonth($summary->referenceMonth()) : [],
+            'meters' => $section === 'dashboard'
+                ? Meter::with(['facility', 'area', 'latestReading'])->orderBy('code')->get()
+                : new Collection,
             'demoCards' => $this->cardsFor($section),
         ]);
     }
