@@ -1,4 +1,4 @@
-FROM php:8.3-cli
+FROM php:8.4-cli
 
 # Instalar dependencias del sistema, extensiones de PHP y Node.js
 RUN apt-get update && apt-get install -y \
