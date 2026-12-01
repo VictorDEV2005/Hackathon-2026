@@ -56,14 +56,16 @@ class WaterWorkspace
         return DB::table('organization_user')->where('organization_id', $context['organization']->id);
     }
 
-    public function change(array $context, string $operation, array $input): void
+    /** Devuelve el identificador de la lectura registrada cuando la operación es una lectura. */
+    public function change(array $context, string $operation, array $input): ?int
     {
         $this->policy->write($context['membership'], $operation);
         $path = null;
         $invited = null;
+        $reading = null;
 
         try {
-            DB::transaction(function () use ($context, $operation, $input, &$path, &$invited): void {
+            DB::transaction(function () use ($context, $operation, $input, &$path, &$invited, &$reading): void {
                 $organization = $context['organization']->id;
                 if (isset($input['facility'])) {
                     abort_unless($context['facilities']->has($input['facility']), 404);
@@ -88,7 +90,7 @@ class WaterWorkspace
                 } elseif (in_array($operation, ['area', 'meter', 'target', 'rate'], true)) {
                     $this->changeInventory($context, $operation, $input);
                 } elseif ($operation === 'reading') {
-                    $this->recordReading($context, $input, $path);
+                    $reading = $this->recordReading($context, $input, $path);
                 }
             });
         } catch (Throwable $error) {
@@ -101,6 +103,8 @@ class WaterWorkspace
         if ($invited) {
             Password::sendResetLink(['email' => $invited->email]);
         }
+
+        return $reading;
     }
 
     private function changeMembership(array $context, array $input): ?User
@@ -171,7 +175,7 @@ class WaterWorkspace
         }
     }
 
-    private function recordReading(array $context, array $input, ?string &$path): void
+    private function recordReading(array $context, array $input, ?string &$path): int
     {
         $meter = $this->scoped($context, 'meters', false)->where('id', $input['meter'])->lockForUpdate()->first();
         abort_unless($meter, 404);
@@ -204,5 +208,7 @@ class WaterWorkspace
                 'alert_type' => 'meter_baseline', 'rule_key' => 'baseline:'.$id, 'priority' => 'preventive', 'title' => 'Nueva línea base de medidor',
             ]);
         }
+
+        return $id;
     }
 }

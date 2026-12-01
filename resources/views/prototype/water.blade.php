@@ -28,6 +28,10 @@
         @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
         @if ($errors->any()) <p role="alert">{{ $errors->first() }}</p> @endif
 
+        @if (isset($registered))
+            @include('prototype.water-reading')
+        @else
+
         @if ($section === 'reportes')
             <section class="panel"><h2>Tipo de reporte</h2>
                 <a class="text-link" href="{{ route('prototype.show', ['section' => 'reportes', ...$filters, 'report_type' => 'water_summary']) }}">Consumo, costos y metas</a> ·
@@ -134,6 +138,7 @@
             @include('prototype.water-members')
         @elseif (in_array($section, ['alertas', 'incidencias'], true))
             @include('prototype.water-followup')
+        @endif
         @endif
     </div>
 @endsection
