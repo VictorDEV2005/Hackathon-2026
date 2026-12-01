@@ -10,6 +10,7 @@ use App\Services\SurveyModels;
 use App\Services\WaterAnalytics;
 use App\Services\WaterReports;
 use App\Services\WaterWorkspace;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -51,7 +52,7 @@ class WaterController extends Controller
                 ->filter(fn ($item) => ! array_diff(json_decode($item->snapshot, true)['facility_ids'] ?? [], $context['facilities']->keys()->all()))],
             'instalaciones' => ['summary' => $this->analytics->summary($context), 'counts' => collect(['meters', 'discharge_points', 'alerts'])
                 ->mapWithKeys(fn ($table) => [$table => $scoped($table)->selectRaw('facility_id, count(*) as total')->groupBy('facility_id')->pluck('total', 'facility_id')])],
-            'medidores' => $this->meters($request, $scoped),
+            'medidores' => $this->meters($request, $scoped, $context),
             'configuracion' => [
                 'targets' => $scoped('consumption_targets')->latest('month_start')->limit(100)->get(),
                 'rates' => $scoped('water_rates')->latest('effective_from')->limit(100)->get(),
@@ -100,7 +101,11 @@ class WaterController extends Controller
         if (in_array($operation, ['alert', 'incident', 'event'], true)) {
             $this->followup->change($context, $operation, $input);
         } else {
-            $this->workspace->change($context, $operation, $input);
+            $changed = $this->workspace->change($context, $operation, $input);
+            if ($operation === 'reading') {
+                return redirect()->route('water.reading', ['id' => $changed, 'installation' => $context['facility'], 'month' => $context['start']->format('Y-m')])
+                    ->with('status', 'Lectura registrada.');
+            }
         }
         $section = match ($operation) {
             'facility' => 'instalaciones', 'meter', 'area' => 'medidores', 'reading' => 'consumo',
@@ -109,6 +114,32 @@ class WaterController extends Controller
 
         return redirect()->route('prototype.show', ['section' => $section, 'installation' => $context['facility'], 'month' => $context['start']->format('Y-m')])
             ->with('status', 'Cambios guardados.');
+    }
+
+    /** Confirmación de una lectura guardada: valor, consumo calculado y accesos para continuar. */
+    public function reading(Request $request, int $id): View
+    {
+        $context = $this->workspace->context($request);
+        $scoped = fn (string $table) => $this->workspace->scoped($context, $table, false);
+        $reading = $scoped('meter_readings')->where('id', $id)->first();
+        abort_unless($reading, 404);
+        $meter = $scoped('meters')->where('id', $reading->meter_id)->first();
+        abort_unless($meter, 404);
+        $previous = $scoped('meter_readings')->where('meter_id', $meter->id)->where('read_at', '<', $reading->read_at)->orderByDesc('read_at')->first();
+        $registered = [
+            'reading' => $reading, 'meter' => $meter, 'previous' => $previous,
+            'facility' => $context['facilities']->get($meter->facility_id)?->name,
+            'area' => $meter->area_id ? DB::table('facility_areas')->where('organization_id', $meter->organization_id)->where('id', $meter->area_id)->value('name') : null,
+            'author' => $reading->recorded_by ? DB::table('users')->where('id', $reading->recorded_by)->value('name') : null,
+        ];
+        $page = ['slug' => 'consumo', 'title' => 'Lectura registrada', 'category' => 'Gestión hídrica', 'historical' => false,
+            'description' => 'Confirmación de la lectura guardada y su consumo calculado.'];
+        $role = $context['membership']->role;
+        $members = collect();
+        $notifications = $this->workspace->scoped($context, 'alerts')->where('status', 'open')->latest('detected_at')->limit(5)->get();
+        $plan = $this->subscriptions->activePlan($context['organization']->id);
+
+        return view('prototype.water', compact('registered', 'context', 'page', 'role', 'members', 'notifications', 'plan') + ['waterPolicy' => $this->waterPolicy]);
     }
 
     public function report(Request $request, int $id): StreamedResponse
@@ -129,15 +160,26 @@ class WaterController extends Controller
         return Storage::disk('local')->download($path, 'evidencia.'.pathinfo($path, PATHINFO_EXTENSION), ['Cache-Control' => 'private, no-store']);
     }
 
-    private function meters(Request $request, callable $scoped): array
+    private function meters(Request $request, callable $scoped, array $context): array
     {
         $meters = $scoped('meters')->orderBy('name')->get()->keyBy('id');
         $selected = $request->query('meter');
         abort_if($selected !== null && (! is_string($selected) || ! $meters->has($selected)), 404);
-        $readings = $selected ? $scoped('meter_readings')->where('meter_id', $selected)->latest('read_at')->paginate(50) : null;
+        $range = [];
+        foreach (['from', 'to'] as $key) {
+            $day = $request->query($key);
+            abort_unless($day === null || $day === '' || (is_string($day) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $day) && strtotime($day) !== false), 422, 'Fecha de historial inválida.');
+            $range[$key] = $day === '' ? null : $day;
+        }
+        abort_if($range['from'] && $range['to'] && $range['to'] < $range['from'], 422, 'La fecha final no puede ser anterior a la inicial.');
+        $zone = $context['organization']->timezone;
+        $readings = $selected ? $scoped('meter_readings')->where('meter_id', $selected)
+            ->when($range['from'], fn ($query, $day) => $query->where('read_at', '>=', CarbonImmutable::parse($day, $zone)->startOfDay()->utc()->toIso8601String()))
+            ->when($range['to'], fn ($query, $day) => $query->where('read_at', '<', CarbonImmutable::parse($day, $zone)->addDay()->startOfDay()->utc()->toIso8601String()))
+            ->latest('read_at')->paginate(50) : null;
 
         return [
-            'meters' => $meters, 'selectedMeter' => $meters->get($selected), 'readings' => $readings,
+            'meters' => $meters, 'selectedMeter' => $meters->get($selected), 'readings' => $readings, 'historyRange' => $range,
             'latestReadings' => $this->latestReadings($scoped, $meters),
             'areas' => $scoped('facility_areas')->orderBy('name')->get()->keyBy('id'),
             'meterAlerts' => $selected ? $scoped('alerts')->where('meter_id', $selected)->latest('detected_at')->limit(10)->get() : collect(),

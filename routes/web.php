@@ -42,6 +42,7 @@ Route::middleware('auth')->prefix('gestion')->group(function (): void {
     Route::post('/{operation}', [WaterController::class, 'store'])->whereIn('operation', [
         'facility', 'area', 'meter', 'reading', 'organization', 'target', 'rate', 'membership', 'alert', 'incident', 'event', 'report',
     ])->name('water.store');
+    Route::get('/lectura/{id}', [WaterController::class, 'reading'])->whereNumber('id')->name('water.reading');
     Route::get('/reporte/{id}', [WaterController::class, 'report'])->whereNumber('id')->name('water.report');
     Route::get('/evidencia/{type}/{id}', [WaterController::class, 'evidence'])
         ->whereIn('type', ['reading', 'event'])->whereNumber('id')->name('water.evidence');

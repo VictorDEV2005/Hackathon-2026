@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Services\WaterWorkspace;
 use Database\Seeders\HidroMapDemoSeeder;
+use Database\Seeders\MeterDemoSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
@@ -106,6 +107,45 @@ class WaterWorkspaceTest extends TestCase
             $this->actingAs($outsider)->get(route('water.report', $report))->assertNotFound();
             $this->get(route('prototype.show', ['section' => 'medidores', 'meter' => $meter]))->assertNotFound();
             $this->postJson(route('water.store', 'reading'), $reading)->assertNotFound();
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_registered_reading_page_history_filter_and_demo_meters(): void
+    {
+        if (! filter_var(env('HYDROMAP_PG_TESTS'), FILTER_VALIDATE_BOOL)) {
+            $this->markTestSkipped('Requiere un esquema PostgreSQL aislado y migrado.');
+        }
+        $this->withoutVite();
+        DB::beginTransaction();
+
+        try {
+            $this->seed(MeterDemoSeeder::class);
+            $this->seed(MeterDemoSeeder::class);
+            $organization = DB::table('organizations')->where('slug', 'demo-horizonte')->value('id');
+            $this->assertSame(3, DB::table('meters')->where('organization_id', $organization)->whereIn('code', ['MED-001', 'MED-021', 'MED-034'])
+                ->whereIn('facility_id', DB::table('facilities')->where('organization_id', $organization)->whereIn('code', ['NORTE', 'BAJIO', 'LOGISTICO'])->select('id'))->count());
+            $meter = DB::table('meters')->join('facilities', 'facilities.id', '=', 'meters.facility_id')
+                ->where('meters.organization_id', $organization)->where('facilities.code', 'NORTE')->where('meters.code', 'MED-001')->value('meters.id');
+            $this->assertSame(4820.0, (float) DB::table('meter_readings')->where('meter_id', $meter)->where('read_at', '>=', '2026-11-01')->sum('consumption_m3'));
+
+            $admin = User::where('email', 'admin@hidromap-demo.example')->firstOrFail();
+            $this->actingAs($admin);
+            $response = $this->post(route('water.store', 'reading'), [
+                'meter' => $meter, 'unit' => 'm3', 'at' => '2026-11-30T12:00', 'value' => '4.866,5', 'notes' => 'Lectura de prueba',
+            ]);
+            $id = DB::table('meter_readings')->where('meter_id', $meter)->orderByDesc('read_at')->value('id');
+            $response->assertRedirect(route('water.reading', ['id' => $id]))->assertSessionHas('status', 'Lectura registrada.');
+            $this->get(route('water.reading', ['id' => $id]))->assertOk()->assertSee('Lectura registrada')->assertSee('4866.500000')->assertSee('Lectura de prueba');
+
+            $this->get(route('prototype.show', ['section' => 'medidores', 'meter' => $meter, 'from' => '2026-11-10', 'to' => '2026-11-12']))
+                ->assertOk()->assertSee('10/11/2026')->assertSee('12/11/2026')->assertDontSee('13/11/2026')->assertDontSee('09/11/2026');
+            $this->get(route('prototype.show', ['section' => 'medidores', 'meter' => $meter, 'from' => '2026-11-12', 'to' => '2026-11-10']))->assertUnprocessable();
+            $this->get(route('prototype.show', ['section' => 'medidores', 'meter' => $meter, 'from' => 'ayer']))->assertUnprocessable();
+
+            [$outsider] = $this->account('admin');
+            $this->actingAs($outsider)->get(route('water.reading', ['id' => $id]))->assertNotFound();
         } finally {
             DB::rollBack();
         }
