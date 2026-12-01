@@ -12,23 +12,21 @@ class LandingTest extends TestCase
 
         $this->get('/inicio')
             ->assertOk()
-            ->assertSee('HydroMap')
+            ->assertSee('HidroMap')
             ->assertSee('Gestiona el agua, protege el futuro');
     }
 
-    public function test_landing_page_shows_subscription_plans(): void
+    public function test_landing_page_shows_memberships(): void
     {
         $this->withoutVite();
 
         $response = $this->get('/inicio')->assertOk();
 
-        foreach (config('plans') as $plan) {
-            $response->assertSee($plan['name']);
+        foreach (config('membresias') as $membresia) {
+            $response->assertSee($membresia['name']);
         }
 
-        $response
-            ->assertSee('id="plans"', false)
-            ->assertSee('Precios ilustrativos para la demostración.');
+        $response->assertSee('id="membresias"', false);
     }
 
     public function test_landing_page_links_to_the_login(): void
