@@ -1,4 +1,5 @@
 import './bootstrap';
+import './environmental';
 
 const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
 const notificationToggle = document.querySelector('[data-notification-toggle]');

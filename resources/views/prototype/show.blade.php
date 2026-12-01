@@ -81,6 +81,8 @@
                 </div>
             </section>
         </div>
+    @elseif (view()->exists('prototype.sections.' . $page['slug']))
+        @include('prototype.sections.' . $page['slug'])
     @else
         @if ($page['slug'] === 'hydromap-3d')
             <section class="map-preview" aria-label="Vista previa ilustrativa del visor HydroMap 3D">

@@ -46,7 +46,7 @@ class ExampleTest extends TestCase
             '/prototipo/consumo' => '8,420 m³',
             '/prototipo/medidores' => 'QRO-001',
             '/prototipo/aguas-residuales' => 'Descarga norte',
-            '/prototipo/cumplimiento' => 'Dentro de límite',
+            '/prototipo/cumplimiento' => 'Dentro del límite',
             '/prototipo/laboratorios' => 'Laboratorio AquaLab',
             '/prototipo/alertas' => 'Consumo inusual',
             '/prototipo/incidencias' => 'En progreso',
