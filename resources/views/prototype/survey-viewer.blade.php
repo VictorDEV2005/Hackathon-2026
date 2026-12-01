@@ -1,7 +1,7 @@
 <section class="panel survey-viewer" data-survey-viewer aria-label="Visor HidroMap 3D">
     <header class="survey-viewer-heading">
         <div>
-            <h2>{{ $context['facilities'][$surveyModel->facility_id]->name }}</h2>
+            <h2>{{ $modelTitle }}</h2>
             <p>Arrastra para girar el modelo. Usa la rueda o pellizca para acercarte.</p>
         </div>
         <div class="survey-viewer-controls">
@@ -11,13 +11,13 @@
     </header>
     <div class="survey-viewer-stage">
         <model-viewer
-            src="{{ route('survey-model.show', $surveyModel->facility_id, false) }}"
+            src="{{ $modelUrl }}"
             alt="Modelo tridimensional de la presa"
             camera-controls
             camera-orbit="25deg 55deg auto"
             environment-image="neutral"
             touch-action="pan-y"
-            loading="eager"
+            loading="{{ $modelLoading ?? 'eager' }}"
             interaction-prompt="none">
         </model-viewer>
         <div class="survey-viewer-feedback" data-survey-feedback>

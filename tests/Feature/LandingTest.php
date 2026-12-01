@@ -16,6 +16,18 @@ class LandingTest extends TestCase
             ->assertSee('Gestiona el agua, protege el futuro');
     }
 
+    public function test_the_public_home_page_shows_the_demo_model(): void
+    {
+        $this->withoutVite();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<model-viewer', false)
+            ->assertSee('src="'.asset('models/presa-demo.glb').'"', false);
+
+        $this->assertFileExists(public_path('models/presa-demo.glb'));
+    }
+
     public function test_landing_page_shows_memberships(): void
     {
         $this->withoutVite();

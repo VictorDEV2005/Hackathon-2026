@@ -3,7 +3,7 @@
 return [
     [
         'name' => 'Membresía',
-        'price' => 40000,
+        'price' => 51537,
         'description' => 'Gestión hídrica y ambiental para tus instalaciones.',
         'featured' => false,
         'features' => [

@@ -111,7 +111,10 @@
             @include('prototype.water-settings')
         @elseif ($section === 'hydromap-3d')
             @if ($surveyModel ?? null)
-                @include('prototype.survey-viewer')
+                @include('prototype.survey-viewer', [
+                    'modelTitle' => $context['facilities'][$surveyModel->facility_id]->name,
+                    'modelUrl' => route('survey-model.show', $surveyModel->facility_id, false),
+                ])
             @else
                 <section class="panel">
                     <h2>Sin modelos registrados</h2>
