@@ -1,9 +1,9 @@
 # Instrucciones para agentes
 
-Aplica a todo el repositorio de HydroMap.
+Aplica a todo el repositorio de HidroMap.
 
 - Lee [la constitución](CONSTITUTION.md) y [el alcance del MVP](docs/mvp.md) antes de cambiar el producto.
-- Para el rediseño actual, sigue [la navegación y los flujos del prototipo](docs/prototipo.md). Usa instalaciones como entidad principal y datos ficticios. Implementa únicamente interacciones visuales para esta etapa.
+- Sigue [la navegación y los flujos del prototipo](docs/prototipo.md). Usa instalaciones como entidad principal y datos ficticios en la demostración y las pruebas. Los flujos de los bloques 1 a 7 usan PostgreSQL en el espacio autenticado.
 - Usa las convenciones de Laravel. Mantén controladores pequeños, valida entradas en Form Requests y centraliza autorización en políticas. Extrae lógica de dominio cuando exista una responsabilidad clara.
 - Conserva Laravel en la raíz. Usa migraciones, factories y seeders para reproducir el entorno. Usa PostgreSQL en las pruebas que cubran restricciones o consultas de base de datos.
 - Deriva la organización del usuario autenticado y aplica su alcance antes de recuperar o modificar datos. Cubre los casos de acceso entre organizaciones y descarga de evidencia.

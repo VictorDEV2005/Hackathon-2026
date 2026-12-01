@@ -1,4 +1,4 @@
-# MVP de HydroMap
+# MVP de HidroMap
 
 ## Recorrido de la demo
 
@@ -8,7 +8,7 @@ Una persona operadora selecciona una instalación y un medidor, registra una lec
 
 1. **Gestión hídrica.** Dashboard, instalaciones, consumo de agua, medidores, reportes y usuarios.
 2. **Gestión ambiental.** Aguas residuales, cumplimiento normativo, alertas, incidencias y laboratorios.
-3. **Servicios avanzados.** HydroMap 3D, levantamientos, fotogrametría, sensores e integración con medidores inteligentes.
+3. **Servicios avanzados.** HidroMap 3D, levantamientos, fotogrametría, sensores e integración con medidores inteligentes.
 
 La [especificación 001](specs/001-gestion-hidrica/spec.md) detalla las historias, el plan técnico, las tareas y el recorrido de aceptación de la V1.
 
@@ -21,4 +21,4 @@ La [especificación 001](specs/001-gestion-hidrica/spec.md) detalla las historia
 
 ## Entrega de esta etapa
 
-Mockups de alta fidelidad y prototipo visual navegable. Formularios, acceso, exportación, cotizaciones e integraciones se representan con datos ficticios y estados de demostración. La implementación productiva de Laravel y PostgreSQL queda para una etapa posterior.
+Inicio de sesión como pantalla de entrada y espacio autenticado con persistencia en Laravel y PostgreSQL para los bloques 1 a 7. La integración de HidroMap 3D y de dispositivos externos conserva el alcance de servicios avanzados.
