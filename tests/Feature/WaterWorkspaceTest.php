@@ -188,7 +188,7 @@ class WaterWorkspaceTest extends TestCase
         }
     }
 
-    public function test_demo_plans_gate_3d_and_keep_administrative_permissions_separate(): void
+    public function test_active_membership_allows_3d_without_granting_administrative_permissions(): void
     {
         if (! filter_var(env('HYDROMAP_PG_TESTS'), FILTER_VALIDATE_BOOL)) {
             $this->markTestSkipped('Requiere un esquema PostgreSQL aislado y migrado.');
@@ -199,26 +199,26 @@ class WaterWorkspaceTest extends TestCase
 
         try {
             $this->seed(HidroMapDemoSeeder::class);
-            $basic = User::where('email', 'claragua@hidromap-demo.example')->firstOrFail();
-            $advanced = User::where('email', 'admin@hidromap-demo.example')->firstOrFail();
+            $claragua = User::where('email', 'claragua@hidromap-demo.example')->firstOrFail();
+            $horizonte = User::where('email', 'admin@hidromap-demo.example')->firstOrFail();
             $operator = User::where('email', 'operador@hidromap-demo.example')->firstOrFail();
-            $advancedOrganization = DB::table('organizations')->where('slug', 'demo-horizonte')->value('id');
+            $organization = DB::table('organizations')->where('slug', 'demo-horizonte')->value('id');
 
-            $this->actingAs($basic)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D requiere Plan 2');
+            $this->actingAs($claragua)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('Sin modelos registrados');
             $this->get(route('environment.data'))->assertOk();
             $this->get(route('prototype.show', 'usuarios'))->assertOk()->assertSee('Invitar usuario')
-                ->assertDontSee('aria-label="HidroMap 3D"', false);
-            $this->get(route('prototype.show', 'configuracion'))->assertOk()->assertSee('Básico')->assertSee('Registrar tarifa');
-
-            $this->actingAs($advanced)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D incluido')
                 ->assertSee('aria-label="HidroMap 3D"', false);
-            $this->actingAs($operator)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D incluido');
+            $this->get(route('prototype.show', 'configuracion'))->assertOk()->assertSee('Membresía de la empresa')->assertSee('Registrar tarifa');
+
+            $this->actingAs($horizonte)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('Sin modelos registrados')
+                ->assertSee('aria-label="HidroMap 3D"', false);
+            $this->actingAs($operator)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('Sin modelos registrados');
             $this->get(route('prototype.show', 'usuarios'))->assertForbidden();
             $this->get(route('prototype.show', 'configuracion'))->assertForbidden();
             $this->postJson(route('water.store', 'organization'), ['name' => 'Nombre ficticio', 'timezone' => 'UTC'])->assertForbidden();
 
-            $north = DB::table('facilities')->where('organization_id', $advancedOrganization)->where('code', 'NORTE')->value('id');
-            $otherSite = DB::table('facilities')->where('organization_id', $advancedOrganization)->where('code', 'BAJIO')->value('id');
+            $north = DB::table('facilities')->where('organization_id', $organization)->where('code', 'NORTE')->value('id');
+            $otherSite = DB::table('facilities')->where('organization_id', $organization)->where('code', 'BAJIO')->value('id');
             $file = tempnam(sys_get_temp_dir(), 'survey-');
             $json = str_pad('{"asset":{"version":"2.0"},"meshes":[{"primitives":[]}]}', 56);
             file_put_contents($file, 'glTF'.pack('V3', 2, 20 + strlen($json), strlen($json)).'JSON'.$json);
@@ -230,10 +230,10 @@ class WaterWorkspaceTest extends TestCase
             $this->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('<model-viewer', false);
             $this->get(route('survey-model.show', $north))->assertOk()->assertHeader('Content-Type', 'model/gltf-binary');
             $this->get(route('survey-model.show', $otherSite))->assertNotFound();
-            $this->actingAs($basic)->get(route('survey-model.show', $north))->assertNotFound();
+            $this->actingAs($claragua)->get(route('survey-model.show', $north))->assertNotFound();
             $this->actingAs($operator);
-            DB::table('subscriptions')->where('organization_id', $advancedOrganization)->update(['status' => 'past_due']);
-            $this->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D requiere Plan 2');
+            DB::table('organization_user')->where('organization_id', $organization)->where('user_id', $operator->id)->update(['is_active' => false]);
+            $this->get(route('prototype.show', 'hydromap-3d'))->assertForbidden();
             $this->get(route('survey-model.show', $north))->assertForbidden();
         } finally {
             DB::rollBack();

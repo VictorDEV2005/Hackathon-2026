@@ -92,7 +92,7 @@ php artisan hidromap:import-model /ruta/Presa-compacta.glb demo-horizonte NORTE
 npm run build
 ```
 
-El comando guarda el GLB en almacenamiento privado y lo vincula al levantamiento de esa instalación. Si vuelves a importar el mismo archivo, reutiliza el registro existente. La fecha registrada corresponde a la importación. Cada entorno que use el disco local, incluido Codespaces, necesita su propia copia del archivo. El visor comprueba la suscripción 3D y el alcance de la instalación antes de servir el modelo.
+El comando guarda el GLB en almacenamiento privado y lo vincula al levantamiento de esa instalación. Si vuelves a importar el mismo archivo, reutiliza el registro existente. La fecha registrada corresponde a la importación. Cada entorno que use el disco local, incluido Codespaces, necesita su propia copia del archivo. El visor comprueba la membresía activa y el alcance de la instalación antes de servir el modelo.
 
 Para el archivo de demostración se redujo la malla y se comprimió con Draco. Las medidas y la georreferenciación del sitio requieren datos adicionales del levantamiento.
 
@@ -104,14 +104,14 @@ Con PostgreSQL configurado y las migraciones aplicadas, ejecuta este seeder expl
 php artisan db:seed --class=HidroMapDemoSeeder
 ```
 
-El seeder carga dos empresas ficticias, tres membresías, tres instalaciones, tres medidores, nueve lecturas y dos suscripciones con importes ilustrativos en MXN. Se puede ejecutar nuevamente sin duplicar los registros. Las cuentas usan correos reservados y contraseñas aleatorias. Los datos pueden revisarse en PostgreSQL mientras se implementan las interfaces.
+El seeder carga dos empresas ficticias, tres membresías, tres instalaciones, tres medidores y nueve lecturas. Se puede ejecutar nuevamente sin duplicar los registros. Las cuentas usan correos reservados y contraseñas aleatorias.
 
-- **Básico · Claragua.** Administrador \`claragua@hidromap-demo.example\`.
-- **Plan 2 · Grupo Horizonte.** Administrador \`admin@hidromap-demo.example\` y operador \`operador@hidromap-demo.example\`.
+- **Claragua.** Administradora `claragua@hidromap-demo.example`.
+- **Grupo Horizonte.** Administradora `admin@hidromap-demo.example` y operador `operador@hidromap-demo.example`.
 
-Consulta el plan en **Configuración**. Los administradores con alcance total gestionan membresías en **Usuarios y roles**.
+Consulta el alcance de la membresía en **Configuración**. Las personas administradoras con alcance total gestionan accesos en **Usuarios y roles**.
 
-Con esas cuentas y empresas preparadas, ejecuta `php artisan db:seed --class=HidroMapScenarioSeeder` para cargar puntos de descarga, criterios ficticios, mediciones, estudios, alertas, incidencias, facturas y reportes descargables. El escenario usa noviembre de 2026 para mediciones y reportes. Es reproducible y conserva las filas existentes. Los modelos 3D se cargan desde su archivo con el comando de importación de la sección correspondiente.
+Con esas cuentas y empresas preparadas, ejecuta `php artisan db:seed --class=HidroMapScenarioSeeder` para cargar puntos de descarga, criterios ficticios, mediciones, estudios, alertas, incidencias y reportes descargables. El escenario usa noviembre de 2026 para mediciones y reportes. Es reproducible y conserva las filas existentes. Los modelos 3D se cargan desde su archivo con el comando de importación de la sección correspondiente.
 
 ## Probar los flujos ambientales
 

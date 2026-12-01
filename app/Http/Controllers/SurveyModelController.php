@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\OrganizationSubscription;
 use App\Services\SurveyModels;
 use App\Services\WaterWorkspace;
 use Illuminate\Http\Request;
@@ -11,11 +10,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class SurveyModelController extends Controller
 {
-    public function show(Request $request, int $facility, WaterWorkspace $workspace, OrganizationSubscription $subscriptions, SurveyModels $models): BinaryFileResponse
+    public function show(Request $request, int $facility, WaterWorkspace $workspace, SurveyModels $models): BinaryFileResponse
     {
         $context = $workspace->context($request);
         abort_unless($context['facilities']->has($facility), 404);
-        abort_unless($subscriptions->activePlan($context['organization']->id)?->includes_3d, 403);
         $model = $models->latest($context, $facility);
         abort_unless($model, 404);
 

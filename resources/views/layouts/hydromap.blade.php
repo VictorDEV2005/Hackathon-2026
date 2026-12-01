@@ -46,7 +46,6 @@
         <nav class="sidebar-nav" aria-label="Navegación principal">
             @foreach ($navigation as $group)
                 @php($items = array_filter($group['items'], fn ($item) => match ($item['slug']) {
-                    'hydromap-3d' => (bool) ($plan->includes_3d ?? false),
                     'usuarios', 'configuracion' => $navigationMembership && $waterPolicy->canOpenSection($navigationMembership, $item['slug']),
                     default => true,
                 }))

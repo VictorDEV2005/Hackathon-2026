@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -12,8 +11,6 @@ use RuntimeException;
 
 class HidroMapDemoSeeder extends Seeder
 {
-    private const START = '2026-11-01 00:00:00+00';
-
     public function run(): void
     {
         $db = DB::connection('pgsql');
@@ -23,11 +20,8 @@ class HidroMapDemoSeeder extends Seeder
                 throw new RuntimeException('Aplica primero las migraciones en el esquema de HidroMap.');
             }
 
-            $basic = $this->price($db, 'demo-hidrico', 'Básico', 990, false);
-            $advanced = $this->price($db, 'demo-ambiental', 'Plan 2 · HidroMap 3D', 1490, true);
-
-            $north = $this->organization($db, 'demo-horizonte', 'Demo · Grupo Horizonte', $advanced, 1490);
-            $south = $this->organization($db, 'demo-claragua', 'Demo · Claragua', $basic, 990);
+            $north = $this->organization($db, 'demo-horizonte', 'Demo · Grupo Horizonte');
+            $south = $this->organization($db, 'demo-claragua', 'Demo · Claragua');
 
             $admin = $this->member($db, $north, 'admin@hidromap-demo.example', 'Laura Méndez', 'admin', 'all');
             $operator = $this->member($db, $north, 'operador@hidromap-demo.example', 'Omar Ruiz', 'operator', 'assigned');
@@ -40,44 +34,11 @@ class HidroMapDemoSeeder extends Seeder
         });
     }
 
-    private function price(Connection $db, string $code, string $name, int $amount, bool $includes3d): int
-    {
-        $db->table('plans')->updateOrInsert(['code' => $code], [
-            'name' => $name, 'includes_environmental' => true, 'includes_3d' => $includes3d, 'is_active' => true,
-        ]);
-        $plan = $db->table('plans')->where('code', $code)->value('id');
-        $key = ['plan_id' => $plan, 'currency' => 'MXN', 'billing_interval' => 'month', 'effective_from' => self::START];
-        $db->table('plan_prices')->insertOrIgnore($key + ['amount' => $amount, 'is_listed' => false]);
-
-        return (int) $db->table('plan_prices')->where($key)->value('id');
-    }
-
-    private function organization(Connection $db, string $slug, string $name, int $price, int $amount): int
+    private function organization(Connection $db, string $slug, string $name): int
     {
         $db->table('organizations')->insertOrIgnore(['slug' => $slug, 'name' => $name]);
-        $organization = (int) $db->table('organizations')->where('slug', $slug)->lockForUpdate()->value('id');
-        $subscriptions = $db->table('subscriptions')->where('organization_id', $organization);
-        $existing = (clone $subscriptions)->whereNull('ended_at')->first();
 
-        if ($existing && (int) $existing->plan_price_id !== $price) {
-            throw new RuntimeException("La empresa {$slug} ya tiene otra suscripción vigente.");
-        }
-
-        $periodStart = Carbon::now('UTC');
-        $periodEnd = $periodStart->copy()->addMonthNoOverflow();
-        if (! $existing) {
-            $subscriptions->insert([
-                'organization_id' => $organization, 'plan_price_id' => $price, 'agreed_amount' => $amount,
-                'currency' => 'MXN', 'billing_interval' => 'month', 'status' => 'active', 'started_at' => $periodStart->toIso8601String(),
-                'current_period_start' => $periodStart->toIso8601String(), 'current_period_end' => $periodEnd->toIso8601String(),
-            ]);
-        } elseif ($existing->status === 'active' && $periodStart->greaterThanOrEqualTo(Carbon::parse($existing->current_period_end))) {
-            $subscriptions->where('id', $existing->id)->update([
-                'current_period_start' => $periodStart->toIso8601String(), 'current_period_end' => $periodEnd->toIso8601String(),
-            ]);
-        }
-
-        return $organization;
+        return (int) $db->table('organizations')->where('slug', $slug)->lockForUpdate()->value('id');
     }
 
     private function member(Connection $db, int $organization, string $email, string $name, string $role, string $scope): int

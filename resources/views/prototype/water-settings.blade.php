@@ -1,7 +1,6 @@
 <section class="panel">
-    <h2>Plan de la empresa</h2>
-    <p>{{ $plan?->name ?? 'Sin suscripción vigente registrada' }}</p>
-    <p>HidroMap 3D · {{ $plan?->includes_3d ? 'Incluido' : 'Sin acceso en el plan actual' }}</p>
+    <h2>Membresía de la empresa</h2>
+    <p>Incluye todos los módulos de HidroMap. El acceso del usuario depende de su rol y las instalaciones autorizadas.</p>
 </section>
 @if ($role === 'admin' && $context['membership']->facility_scope === 'all')
     <details class="panel"><summary>Información empresarial</summary>

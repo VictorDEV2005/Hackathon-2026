@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Policies\EnvironmentalPolicy;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -15,8 +16,9 @@ use Throwable;
 class EnvironmentalWorkspace
 {
     public const UNITS = [
-        'DQO' => 'mg/L', 'DBO' => 'mg/L', 'SST' => 'mg/L', 'pH' => 'adimensional',
-        'Temperatura' => '°C', 'Grasas y aceites' => 'mg/L', 'Turbidez' => 'NTU', 'Conductividad' => 'µS/cm',
+        'pH' => 'adimensional',
+        'Temperatura' => '°C',
+        'Grasas y aceites' => 'mg/L',
     ];
 
     private const STATUSES = [
@@ -28,6 +30,23 @@ class EnvironmentalWorkspace
     ];
 
     public function __construct(private EnvironmentalPolicy $policy) {}
+
+    public function latestQualityMeasurements(int $organization, Collection $facilities): Collection
+    {
+        return DB::table('sample_results')
+            ->join('discharge_samples as samples', function ($join): void {
+                $join->on('samples.id', '=', 'sample_results.sample_id')
+                    ->on('samples.organization_id', '=', 'sample_results.organization_id');
+            })
+            ->where('sample_results.organization_id', $organization)
+            ->whereIn('sample_results.facility_id', $facilities)
+            ->whereIn('sample_results.parameter_code', array_keys(self::UNITS))
+            ->whereNotNull('samples.sampled_at')
+            ->selectRaw('DISTINCT ON (sample_results.parameter_code) sample_results.parameter_code, sample_results.facility_id,
+                sample_results.measured_value, sample_results.unit, samples.sampled_at')
+            ->orderBy('sample_results.parameter_code')->orderByDesc('samples.sampled_at')->orderByDesc('sample_results.id')
+            ->get()->keyBy('parameter_code');
+    }
 
     public function read(User $user, object $membership): array
     {
