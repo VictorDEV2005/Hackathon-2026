@@ -1,4 +1,4 @@
-# Sistema visual de HydroMap
+# Sistema visual de HidroMap
 
 [Componentes y muestras en Figma](https://www.figma.com/design/VQlOBasDsCH9YjVkBByL7q/?node-id=40-2)
 
@@ -28,3 +28,7 @@ Reserva amarillo para **Observación**, naranja para **Alto** y rojo para **Crí
 Centraliza los colores como propiedades personalizadas de CSS cuando se inicialice la interfaz. Reutiliza estilos y componentes Blade para botones, campos, tablas, tarjetas, indicadores, modales y navegación. Mantén una convención visual común para marcadores, polígonos y controles del visor.
 
 Verifica el contraste del texto sobre cada superficie, conserva un foco de teclado visible y acompaña los estados basados en color con etiquetas o símbolos. En las capas del mapa, usa una leyenda visible y polígonos semitransparentes para conservar la lectura del terreno.
+
+El acceso separa la identidad de HidroMap del formulario y apila ambos bloques en pantallas estrechas. El dashboard mantiene los indicadores principales visibles y reúne las tendencias por intervalo en un panel. Las tablas anchas se desplazan dentro de su tarjeta. En móvil, el menú lateral puede cerrarse con Escape o al pulsar fuera.
+
+Las gráficas de consumo muestran una escala en m³. La comparación usa dos series identificadas por periodo y conserva una tabla de valores exactos. Los intervalos sin lecturas se omiten como barras y se identifican como «Sin datos» en el detalle.

@@ -52,4 +52,4 @@ Como gerente o auditor, quiero consultar reportes de consumo, costos, metas y co
 
 ## Criterio de entrega
 
-El equipo demuestra el recorrido cuenta → instalación → medidor → lectura → dashboard → reporte con datos reproducibles. Las pruebas verifican cálculos, filtros y aislamiento entre organizaciones. El recorrido completo funciona sin contratar HydroMap 3D.
+El equipo demuestra el recorrido cuenta → instalación → medidor → lectura → dashboard → reporte con datos reproducibles. Las pruebas verifican cálculos, filtros y aislamiento entre organizaciones. El recorrido completo funciona sin contratar HidroMap 3D.

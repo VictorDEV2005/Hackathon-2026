@@ -1,8 +1,8 @@
-# HydroMap · Hackathon 2026
+# HidroMap · Hackathon 2026
 
-Plataforma empresarial de gestión hídrica para controlar el consumo y su costo, monitorear aguas residuales, dar seguimiento a requisitos ambientales y generar reportes. El proyecto se alinea con el ODS 6. HydroMap 3D amplía el producto como servicio opcional.
+Plataforma empresarial de gestión hídrica para controlar el consumo y su costo, monitorear aguas residuales, dar seguimiento a requisitos ambientales y generar reportes. El proyecto se alinea con el ODS 6. HidroMap 3D amplía el producto como servicio opcional.
 
-[Prototipo anterior de HydroMap en Figma](https://www.figma.com/design/VQlOBasDsCH9YjVkBByL7q/?node-id=38-268)
+[Prototipo anterior de HidroMap en Figma](https://www.figma.com/design/VQlOBasDsCH9YjVkBByL7q/?node-id=38-268)
 
 ## Punto de partida
 
@@ -17,6 +17,7 @@ El repositorio contiene una base Laravel con un catálogo de presas de demostrac
 - [Arquitectura y modelo de datos](docs/arquitectura.md)
 - [Paleta y sistema visual](docs/diseno-visual.md)
 - [Configuración local y verificación](docs/desarrollo-local.md)
+- [Arranque en GitHub Codespaces con Supabase](docs/desarrollo-local.md#usar-github-codespaces-con-supabase)
 
 ## Stack
 

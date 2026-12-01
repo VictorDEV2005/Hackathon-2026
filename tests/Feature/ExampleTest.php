@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\User;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -14,7 +14,9 @@ class ExampleTest extends TestCase
     {
         $this->withoutVite();
 
+        $this->actingAs(User::factory()->make());
         $this->get('/')->assertRedirect(route('prototype.show', 'dashboard'));
+        $this->get(route('login'))->assertRedirect(route('prototype.show', 'dashboard'));
 
         $this->get('/presas')
             ->assertOk()
@@ -29,40 +31,31 @@ class ExampleTest extends TestCase
         $this->get('/presas/desconocida')->assertNotFound();
     }
 
-    public function test_navigation_shell_and_demonstration_pages_are_available(): void
+    public function test_guests_see_the_login_first_and_cannot_open_internal_pages(): void
     {
         $this->withoutVite();
 
-        $this->get('/prototipo/dashboard')
+        $this->get('/')
             ->assertOk()
-            ->assertSee('Consumo por instalación')
-            ->assertSee('Toda la empresa')
-            ->assertSee('Periodo histórico')
-            ->assertSee('Centro de notificaciones')
-            ->assertSee('AquaCorp México');
+            ->assertSee('Iniciar sesión')
+            ->assertSee('Recuperar contraseña')
+            ->assertDontSee('Identificador de organización')
+            ->assertDontSee('Navegación principal');
 
-        foreach ([
-            '/prototipo/instalaciones' => 'Planta Querétaro',
-            '/prototipo/consumo' => '8,420 m³',
-            '/prototipo/medidores' => 'QRO-001',
-            '/prototipo/aguas-residuales' => 'Descarga norte',
-            '/prototipo/cumplimiento' => 'Dentro de límite',
-            '/prototipo/laboratorios' => 'Laboratorio AquaLab',
-            '/prototipo/alertas' => 'Consumo inusual',
-            '/prototipo/incidencias' => 'En progreso',
-            '/prototipo/reportes' => 'Consumo hídrico mensual',
-            '/prototipo/hydromap-3d' => 'Servicio no habilitado',
-            '/prototipo/usuarios' => 'Ana Ruiz',
-            '/prototipo/configuracion' => 'AquaCorp México',
-        ] as $uri => $expectedContent) {
-            $this->get($uri)->assertOk()->assertSee($expectedContent);
+        foreach (['/prototipo/dashboard', '/dashboard', '/lecturas/registrar', '/prototipo/medidores', '/prototipo/medidores/1', '/prototipo/laboratorios', '/presas', '/presas/valle-del-roble'] as $uri) {
+            $this->get($uri)->assertRedirect(route('login'));
         }
 
-        $this->get('/prototipo/instalaciones')
-            ->assertOk()
-            ->assertDontSee('Periodo histórico')
-            ->assertSee('Instalación autorizada');
+        $this->get(route('password.request'))->assertOk()->assertSee('Recuperar contraseña');
+        $this->get(route('login.company'))->assertRedirect(route('login'));
+        $this->post(route('login.company.store'), ['company' => 1])->assertRedirect(route('login'));
+    }
 
+    public function test_the_advanced_service_requires_login(): void
+    {
+        $this->withoutVite();
+        $this->get('/prototipo/hydromap-3d')->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->make());
         $this->get('/prototipo/no-existe')->assertNotFound();
     }
 }
