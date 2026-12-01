@@ -10,7 +10,7 @@
 <body>
     @include('landing.hero')
     @include('landing.modules')
-    @include('landing.plans')
+    @include('landing.membership')
     @include('landing.contact')
 </body>
 </html>

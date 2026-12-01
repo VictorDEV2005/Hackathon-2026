@@ -20,6 +20,29 @@
     ];
 @endphp
 
+<section class="panel" aria-labelledby="meter-quality-title">
+    <div class="panel-heading">
+        <h2 id="meter-quality-title">Calidad del agua</h2>
+        @if ($canCapture)
+            <a class="text-link" href="{{ route('prototype.show', ['section' => 'aguas-residuales', 'installation' => $context['facility'], 'capture' => 'quality']) }}#registrar-medicion">Registrar medición de calidad</a>
+        @endif
+    </div>
+    <div class="metric-grid water-metrics">
+        @foreach ($qualityUnits as $parameter => $unit)
+            @php
+                $quality = $qualityMeasurements->get($parameter);
+            @endphp
+            <article class="metric-card">
+                <p>{{ $parameter }} · {{ $unit }}</p>
+                <strong>{{ $quality ? number_format((float) $quality->measured_value, 2) : 'Sin datos' }}</strong>
+                @if ($quality)
+                    <span class="meter-detail">{{ $facilities[$quality->facility_id] }} · {{ $local($quality->sampled_at, 'd/m/Y') }}</span>
+                @endif
+            </article>
+        @endforeach
+    </div>
+</section>
+
 <section class="metric-grid meter-summary" aria-label="Resumen de medidores">
     @foreach ($summaryCards as [$label, $value, $detail])
         <article class="metric-card">

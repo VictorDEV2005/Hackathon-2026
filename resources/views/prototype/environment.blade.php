@@ -55,7 +55,7 @@
             </details>
         @endif
         @if ($environmentalPolicy->allowsWrite($navigationMembership, 'measurement'))
-            <details class="panel">
+            <details class="panel" id="registrar-medicion" @if (request()->query('capture') === 'quality') open @endif>
                 <summary>Registrar medición</summary>
                 <form action="{{ route('environment.store', 'measurement') }}" method="post" enctype="multipart/form-data" data-environment-form="measurement">
                     @csrf

@@ -114,16 +114,8 @@
                 @include('prototype.survey-viewer')
             @else
                 <section class="panel">
-                    @if ($plan?->includes_3d)
-                        <h2>HidroMap 3D incluido</h2>
-                        <p>Sin modelos registrados para las instalaciones de este alcance.</p>
-                    @else
-                        <h2>HidroMap 3D requiere Plan 2</h2>
-                        <p>{{ $plan?->name ?? 'Sin suscripción vigente registrada' }}</p>
-                    @endif
-                    @if ($waterPolicy->canOpenSection($context['membership'], 'configuracion'))
-                        <a class="text-link" href="{{ route('prototype.show', 'configuracion') }}">Consultar plan</a>
-                    @endif
+                    <h2>Sin modelos registrados</h2>
+                    <p>Cuando haya un levantamiento disponible para una instalación autorizada, aparecerá en el visor.</p>
                 </section>
             @endif
         @elseif ($section === 'reportes')
