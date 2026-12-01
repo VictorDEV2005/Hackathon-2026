@@ -29,7 +29,7 @@ class ConsumptionController extends Controller
         return $this->render(
             $summary,
             'Lectura registrada',
-            $reading->meter->facility->name.' · '.$reading->meter->code.' · '.$reading->read_at->translatedFormat('d M Y'),
+            $reading->meter->facility->name.' · '.$reading->meter->code.' · '.$reading->local_read_at->translatedFormat('d M Y'),
             $reading,
         );
     }
@@ -42,8 +42,8 @@ class ConsumptionController extends Controller
             'subtitle' => $subtitle,
             'reading' => $reading,
             'summary' => $summary->forMonth($reading?->read_at ?? $summary->referenceMonth()),
-            'readings' => MeterReading::with('meter.facility')->orderByDesc('read_at')->limit(10)->get(),
-            'meters' => Meter::with(['facility', 'area', 'latestReading'])->orderBy('code')->get(),
+            'readings' => MeterReading::query()->visible()->with('meter.facility')->orderByDesc('read_at')->limit(10)->get(),
+            'dialogOptions' => Meter::dialogOptions(),
         ]);
     }
 }

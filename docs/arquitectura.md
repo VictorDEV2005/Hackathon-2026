@@ -35,8 +35,11 @@ Usa claves foráneas e índices para las relaciones consultadas y para el alcanc
 
 ## Estado actual de medidores y consumo (prototipo)
 
-- Esquema implementado: `facilities`, `facility_areas`, `meters` y `meter_readings` (unicidad por medidor y fecha). Aún no existen `organizations` ni alcance por organización.
-- El consumo de una lectura es su diferencia contra la anterior; las líneas base (primera lectura o reinicio) no suman. `App\Services\ConsumptionSummary` calcula totales, costo, variación, proyección y desglose a partir de esas filas, y `App\Actions\RecordMeterReading` valida y guarda cada captura dentro de una transacción.
-- La tarifa (`rate_per_m3`) y la meta mensual (`monthly_target_m3`) salen de `config/hydromap.php` como valores de demostración hasta que la configuración se persista.
-- `MeterSeeder` carga datos ficticios y reemplaza las lecturas de MED-001, MED-021 y MED-034. Las pantallas toman como mes de referencia el de la lectura más reciente.
-- Desviación temporal: `APP_TIMEZONE` es `America/Mexico_City` y las fechas se guardan en hora local, no en UTC. Falta convertir en la presentación y al capturar.
+- **Esquema:** `organizations`, `facilities`, `facility_areas`, `meters` y `meter_readings` (unicidad por medidor y fecha; las lecturas se eliminan con su medidor). `users.organization_id` y `facilities.organization_id` son nulos mientras no exista el alta de organizaciones.
+- **Alcance por organización:** `App\Support\CurrentOrganization` resuelve la organización de la persona autenticada; sin sesión usa la de demostración (`hydromap.company`). Los scopes `visible()` de `Facility`, `Meter` y `MeterReading` y los bindings de rutas (`meter`, `reading`) aplican ese alcance antes de recuperar datos: un recurso de otra organización responde 404, incluida la evidencia. Pendiente: inicio de sesión, roles (operador, auditor) y políticas.
+- **Captura:** `App\Actions\RecordMeterReading` guarda cada lectura en una transacción con `lockForUpdate` sobre el medidor. El consumo es la diferencia contra la lectura anterior; la primera lectura y una nueva línea base (reinicio o sustitución, con motivo obligatorio) no calculan consumo. Un valor menor o una fecha que no avanza se rechazan en la captura ordinaria.
+- **Números:** los valores se escriben con punto de miles y coma decimal (`4.885`, `4.885,5`); `App\Support\Format::parseNumber` los interpreta igual en el navegador y en el servidor.
+- **Indicadores:** `App\Services\ConsumptionSummary` calcula totales, costo, variación, proyección y desglose con una consulta por cálculo (la base suele estar en la nube). La tarifa (`rate_per_m3`) y la meta mensual (`monthly_target_m3`) salen de `config/hydromap.php` como valores de demostración hasta que Configuración se persista. Las pantallas usan como mes de referencia el de la lectura más reciente.
+- **Fechas:** la base guarda UTC (`APP_TIMEZONE=UTC`); `HYDROMAP_TIMEZONE` (por defecto `America/Mexico_City`) define la zona en la que se capturan, filtran y muestran.
+- **Datos de demostración:** `MeterSeeder` reemplaza las lecturas de MED-001, MED-021 y MED-034 (octubre semanal, noviembre diario).
+- **Pruebas:** `phpunit.xml` usa SQLite en memoria. `PostgresMeterConstraintsTest` se omite con SQLite; ejecútalo contra una base PostgreSQL de pruebas separada con `DB_CONNECTION=pgsql`.

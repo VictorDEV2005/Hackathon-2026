@@ -3,54 +3,60 @@
 namespace App\Services;
 
 use App\Models\MeterReading;
+use App\Support\CurrentOrganization;
+use App\Support\Format;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
- * Indicadores de consumo de un mes, calculados a partir de las lecturas guardadas.
- * El consumo de una lectura es su diferencia contra la anterior; las líneas base no suman.
+ * Indicadores de consumo de un mes, calculados a partir de las lecturas guardadas
+ * de la organización actual. El consumo de una lectura es su diferencia contra la anterior;
+ * las líneas base no suman. Los meses y los días se cuentan en la zona de presentación.
+ *
+ * Usa una sola consulta con joins por cálculo: la base suele estar en la nube y cada consulta cuesta.
  */
 class ConsumptionSummary
 {
     /** Mes de la lectura más reciente; sin lecturas, el mes actual. Evita un dashboard vacío al cambiar de mes en la demo. */
     public function referenceMonth(): CarbonInterface
     {
-        $latest = MeterReading::query()->max('read_at');
+        $latest = MeterReading::query()->visible()->max('read_at');
 
-        return $latest ? Carbon::parse($latest) : now();
+        return $latest ? Carbon::parse($latest, 'UTC') : now();
     }
 
     public function forMonth(CarbonInterface $month, ?int $meterId = null): array
     {
-        $start = $month->copy()->startOfMonth();
-        $end = $month->copy()->endOfMonth();
+        $start = Format::local($month)->startOfMonth();
+        $end = $start->copy()->endOfMonth();
 
-        $readings = $this->readings($start, $end, $meterId);
-        $total = (float) $readings->sum('consumption');
+        $rows = $this->rows($start, $end, $meterId);
+        $total = (float) $rows->sum('consumption');
 
         $daysInMonth = $start->daysInMonth;
-        $elapsed = now()->between($start, $end) ? now()->day : $daysInMonth;
+        $nowLocal = Format::local(now());
+        $elapsed = $nowLocal->between($start, $end) ? $nowLocal->day : $daysInMonth;
 
+        $byDay = $rows->groupBy('day');
         $daily = [];
         foreach (range(1, $elapsed) as $day) {
-            $daily[$day] = (float) $readings->filter(fn ($r) => $r->read_at->day === $day)->sum('consumption');
+            $daily[$day] = (float) ($byDay[$day] ?? collect())->sum('consumption');
         }
 
         $rate = (float) config('hydromap.rate_per_m3');
         $target = (float) config('hydromap.monthly_target_m3');
         $averageDaily = $elapsed > 0 ? $total / $elapsed : 0.0;
 
-        $previousTotal = (float) MeterReading::query()
-            ->whereNotNull('consumption')
-            ->whereBetween('read_at', [$start->copy()->subMonthNoOverflow()->startOfMonth(), $start->copy()->subSecond()])
-            ->when($meterId, fn ($query) => $query->where('meter_id', $meterId))
-            ->sum('consumption');
+        $previousStart = $start->copy()->subMonthNoOverflow()->startOfMonth();
+        $previousTotal = (float) $this->query($previousStart, $start->copy()->subSecond(), $meterId)->sum('r.consumption');
 
-        $byFacility = $readings->groupBy(fn ($r) => $r->meter->facility_id)->sortKeys()
-            ->map(fn (Collection $rows) => [
-                'name' => $rows->first()->meter->facility->name,
-                'total' => (float) $rows->sum('consumption'),
+        $byFacility = $rows->groupBy('facility_id')->sortKeys()
+            ->map(fn (Collection $group) => [
+                'name' => $group->first()->facility,
+                'total' => (float) $group->sum('consumption'),
             ])->values();
 
         $maxFacility = (float) $byFacility->max('total');
@@ -58,10 +64,10 @@ class ConsumptionSummary
             'bar' => $maxFacility > 0 ? round($row['total'] / $maxFacility * 100) : 0,
         ])->all();
 
-        $byArea = $readings->groupBy(fn ($r) => $r->meter->area?->name ?? 'Sin área')
-            ->map(fn (Collection $rows, string $name) => [
+        $byArea = $rows->groupBy(fn ($row) => $row->area ?? 'Sin área')
+            ->map(fn (Collection $group, string $name) => [
                 'name' => $name,
-                'share' => $total > 0 ? round((float) $rows->sum('consumption') / $total * 100) : 0,
+                'share' => $total > 0 ? round((float) $group->sum('consumption') / $total * 100) : 0,
             ])->sortByDesc('share')->values()->all();
 
         $cumulative = [];
@@ -90,14 +96,30 @@ class ConsumptionSummary
         ];
     }
 
-    /** @return Collection<int, MeterReading> */
-    private function readings(CarbonInterface $from, CarbonInterface $to, ?int $meterId): Collection
+    /** Lecturas con consumo del periodo, con su día local, instalación y área. */
+    private function rows(CarbonInterface $from, CarbonInterface $to, ?int $meterId): Collection
     {
-        return MeterReading::query()
-            ->with('meter.facility', 'meter.area')
-            ->whereNotNull('consumption')
-            ->whereBetween('read_at', [$from, $to])
-            ->when($meterId, fn ($query) => $query->where('meter_id', $meterId))
-            ->get();
+        return $this->query($from, $to, $meterId)
+            ->get(['r.consumption', 'r.read_at', 'f.id as facility_id', 'f.name as facility', 'a.name as area'])
+            ->map(function ($row) {
+                $row->day = Format::local(Carbon::parse($row->read_at, 'UTC'))->day;
+
+                return $row;
+            });
+    }
+
+    private function query(CarbonInterface $from, CarbonInterface $to, ?int $meterId): Builder
+    {
+        $organizationId = CurrentOrganization::id();
+
+        return DB::table('meter_readings as r')
+            ->join('meters as m', 'm.id', '=', 'r.meter_id')
+            ->join('facilities as f', 'f.id', '=', 'm.facility_id')
+            ->leftJoin('facility_areas as a', 'a.id', '=', 'm.facility_area_id')
+            // Alcance por organización; sin organización no hay datos.
+            ->when($organizationId === null, fn ($query) => $query->whereRaw('1 = 0'), fn ($query) => $query->where('f.organization_id', $organizationId))
+            ->whereNotNull('r.consumption')
+            ->whereBetween('r.read_at', [$from->copy()->utc(), $to->copy()->utc()])
+            ->when($meterId, fn ($query) => $query->where('r.meter_id', $meterId));
     }
 }
