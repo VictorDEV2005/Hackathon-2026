@@ -266,3 +266,62 @@ body.navigation-collapsed .sidebar-footer { justify-content: center; }
 .data-table thead th { border-top: 0; color: #74838e; background: #f4f6f8; font-size: 11px; font-weight: 650; }
 .data-table tbody th { color: var(--navy); font-weight: 700; }
 @media (max-width: 960px) { .config-grid { grid-template-columns: 1fr; } }
+
+/* Medidores · inventario */
+.table-scroll { overflow-x: auto; }
+.data-table.is-wide { min-width: 760px; }
+.table-link { color: #168e88; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.table-link:hover { text-decoration: underline; }
+.smart-meters { max-width: 720px; margin-bottom: 16px; }
+.smart-meters h2 { margin-bottom: 12px; color: var(--navy); font-size: 14px; }
+.smart-meters p { margin-bottom: 8px; color: #647680; font-size: 12px; }
+
+/* Medidores · registro de lectura */
+.flash-message { margin-bottom: 16px; padding: 12px 14px; border: 1px solid #cfe6d4; border-radius: 8px; color: #31734a; background: #eaf5ec; font-size: 12px; }
+.table-button { padding: 0; border: 0; background: transparent; font: inherit; font-weight: 650; cursor: pointer; }
+.reading-dialog { margin: auto; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 28px; overflow-y: auto; border: 0; border-radius: 16px; background: #fff; box-shadow: 0 24px 60px #12293a40; }
+.reading-dialog::backdrop { background: #0f253a73; }
+.reading-dialog h2 { margin-bottom: 16px; color: var(--navy); font-size: 24px; letter-spacing: -.5px; }
+.reading-dialog label { display: block; margin: 12px 0 5px; color: #536773; font-size: 12px; font-weight: 650; }
+.reading-dialog input, .reading-dialog select, .reading-dialog textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); background: var(--canvas); font: inherit; font-size: 14px; }
+.reading-dialog input[readonly] { color: #536773; }
+.dialog-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; margin-top: 22px; }
+.dialog-actions .button { margin-top: 0; min-height: 42px; font-size: 13px; }
+.form-errors { margin: 0 0 8px; padding: 10px 12px 10px 28px; border-radius: 8px; color: #8a2f2f; background: #fdeeee; font-size: 12px; }
+
+/* Dashboard · accesos rápidos */
+.quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 16px; }
+.quick-action { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; color: var(--ink); background: var(--surface); text-decoration: none; box-shadow: 0 2px 8px #1b39400a; }
+.quick-action:hover { border-color: var(--teal); }
+.quick-action strong { color: var(--navy); font-size: 13px; }
+.quick-action span { color: #647680; font-size: 11px; }
+
+/* Consumo y gráficas */
+.metric-grid.is-dense { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.metric-grid.is-triple { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.metric-card.is-compact { min-height: 0; }
+.heading-actions { display: flex; align-items: center; gap: 10px; }
+.heading-actions .button { margin-top: 0; }
+.chart-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 16px; margin-bottom: 16px; }
+.line-chart { display: block; width: 100%; height: auto; }
+.line-chart .grid { stroke: #e5eaee; stroke-width: 1; }
+.line-chart text { fill: #8a98a1; font-size: 10px; }
+.line-chart .series { fill: none; stroke: #2aa198; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.plain-list { margin: 0; padding: 0; list-style: none; }
+.plain-list li { padding: 8px 0; color: #536773; font-size: 12px; }
+.bar-list { display: grid; gap: 18px; }
+.bar-row > div:first-child { display: flex; justify-content: space-between; gap: 12px; color: #3a505d; font-size: 12px; }
+.bar-row .progress-track { margin: 8px 0 0; }
+tr.is-highlighted th, tr.is-highlighted td { background: #f1faf8; }
+@media (max-width: 960px) { .chart-grid, .metric-grid.is-triple { grid-template-columns: 1fr; } }
+
+/* Formulario de lectura: obligatorios, ayudas y errores */
+.required { color: #c0392b; font-weight: 700; }
+.field-hint { margin: 5px 0 0; color: #74838e; font-size: 11px; line-height: 1.5; }
+.field-hint strong { display: block; color: #207d78; font-size: 12px; }
+.field-error { min-height: 0; margin: 5px 0 0; color: #b03a2e; font-size: 11px; line-height: 1.4; }
+.field-error:empty { display: none; }
+.reading-dialog .has-error { border-color: #d9534f; background: #fff7f6; }
+.form-alert { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; color: #8a2f2f; background: #fdeeee; font-size: 12px; }
+.flash-message.is-error { border-color: #f0c6c3; color: #8a2f2f; background: #fdeeee; }
+.button:disabled { opacity: .6; cursor: progress; }

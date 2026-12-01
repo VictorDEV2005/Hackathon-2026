@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * A basic test example.
      */
@@ -35,7 +37,7 @@ class ExampleTest extends TestCase
 
         $this->get('/prototipo/dashboard')
             ->assertOk()
-            ->assertSee('Consumo por instalación')
+            ->assertSee('Distribución por instalación')
             ->assertSee('Toda la empresa')
             ->assertSee('Periodo histórico')
             ->assertSee('Centro de notificaciones')
@@ -43,8 +45,8 @@ class ExampleTest extends TestCase
 
         foreach ([
             '/prototipo/instalaciones' => 'Planta Querétaro',
-            '/prototipo/consumo' => '8,420 m³',
-            '/prototipo/medidores' => 'QRO-001',
+            '/prototipo/consumo' => 'Comportamiento del consumo',
+            '/prototipo/medidores' => 'Medidores inteligentes',
             '/prototipo/aguas-residuales' => 'Descarga norte',
             '/prototipo/cumplimiento' => 'Dentro de límite',
             '/prototipo/laboratorios' => 'Laboratorio AquaLab',
