@@ -1,8 +1,8 @@
 <?php
 
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PrototypeController;
 use App\Http\Controllers\ReservoirController;
-use App\Http\Controllers\LandingController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/prototipo/dashboard');

@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 
 class LandingController extends Controller
 {
-
     public function __invoke(Request $request)
     {
         return view('landing', ['plans' => config('plans')]);
