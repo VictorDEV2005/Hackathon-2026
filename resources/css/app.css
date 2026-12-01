@@ -256,3 +256,13 @@ body.navigation-collapsed .sidebar-footer { justify-content: center; }
     .row-value { font-size: 9px; }
     .status-pill { max-width: 95px; overflow: hidden; padding-right: 6px; padding-left: 6px; text-overflow: ellipsis; }
 }
+
+.button-primary { margin-top: 0; border-color: var(--navy); color: #fff; background: var(--navy); }
+.button-primary:hover { border-color: var(--navy-light); background: var(--navy-light); }
+.config-panel { margin-bottom: 16px; }
+.config-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th, .data-table td { padding: 12px 10px; border-top: 1px solid #edf0f2; text-align: left; }
+.data-table thead th { border-top: 0; color: #74838e; background: #f4f6f8; font-size: 11px; font-weight: 650; }
+.data-table tbody th { color: var(--navy); font-weight: 700; }
+@media (max-width: 960px) { .config-grid { grid-template-columns: 1fr; } }
