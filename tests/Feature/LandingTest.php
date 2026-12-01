@@ -31,12 +31,12 @@ class LandingTest extends TestCase
             ->assertSee('Precios ilustrativos para la demostración.');
     }
 
-    public function test_landing_page_links_to_the_system(): void
+    public function test_landing_page_links_to_the_login(): void
     {
         $this->withoutVite();
 
         $this->get('/inicio')
             ->assertOk()
-            ->assertSee('href="'.route('prototype.show', 'dashboard', false).'"', false);
+            ->assertSee('href="'.route('login', [], false).'"', false);
     }
 }
