@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\WaterWorkspace;
+use Database\Seeders\HidroMapDemoSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -140,6 +141,41 @@ class WaterWorkspaceTest extends TestCase
             $this->post(route('login.company.store'), ['company' => $second])
                 ->assertRedirect(route('prototype.show', 'dashboard'))->assertSessionHas('environment_organization', $second);
             $this->assertAuthenticatedAs($user);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
+    public function test_demo_plans_gate_3d_and_keep_administrative_permissions_separate(): void
+    {
+        if (! filter_var(env('HYDROMAP_PG_TESTS'), FILTER_VALIDATE_BOOL)) {
+            $this->markTestSkipped('Requiere un esquema PostgreSQL aislado y migrado.');
+        }
+        $this->withoutVite();
+        DB::beginTransaction();
+
+        try {
+            $this->seed(HidroMapDemoSeeder::class);
+            $basic = User::where('email', 'claragua@hidromap-demo.example')->firstOrFail();
+            $advanced = User::where('email', 'admin@hidromap-demo.example')->firstOrFail();
+            $operator = User::where('email', 'operador@hidromap-demo.example')->firstOrFail();
+            $advancedOrganization = DB::table('organizations')->where('slug', 'demo-horizonte')->value('id');
+
+            $this->actingAs($basic)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D requiere Plan 2');
+            $this->get(route('environment.data'))->assertOk();
+            $this->get(route('prototype.show', 'usuarios'))->assertOk()->assertSee('Invitar usuario')
+                ->assertDontSee('aria-label="HidroMap 3D"', false);
+            $this->get(route('prototype.show', 'configuracion'))->assertOk()->assertSee('Básico')->assertSee('Registrar tarifa');
+
+            $this->actingAs($advanced)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D incluido')
+                ->assertSee('aria-label="HidroMap 3D"', false);
+            $this->actingAs($operator)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D incluido');
+            $this->get(route('prototype.show', 'usuarios'))->assertForbidden();
+            $this->get(route('prototype.show', 'configuracion'))->assertForbidden();
+            $this->postJson(route('water.store', 'organization'), ['name' => 'Nombre ficticio', 'timezone' => 'UTC'])->assertForbidden();
+
+            DB::table('subscriptions')->where('organization_id', $advancedOrganization)->update(['status' => 'past_due']);
+            $this->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D requiere Plan 2');
         } finally {
             DB::rollBack();
         }

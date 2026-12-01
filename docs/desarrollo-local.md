@@ -69,6 +69,11 @@ php artisan db:seed --class=HidroMapDemoSeeder
 
 El seeder carga dos empresas ficticias, tres membresías, tres instalaciones, tres medidores, nueve lecturas y dos suscripciones con importes ilustrativos en MXN. Se puede ejecutar nuevamente sin duplicar los registros. Las cuentas usan correos reservados y contraseñas aleatorias. Los datos pueden revisarse en PostgreSQL mientras se implementan las interfaces.
 
+- **Básico · Claragua.** Administrador \`claragua@hidromap-demo.example\`.
+- **Plan 2 · Grupo Horizonte.** Administrador \`admin@hidromap-demo.example\` y operador \`operador@hidromap-demo.example\`.
+
+Consulta el plan en **Configuración**. Los administradores con alcance total gestionan membresías en **Usuarios y roles**.
+
 ## Probar los flujos ambientales
 
 1. Aplica `php artisan migrate` y recompila con `npm run build`.

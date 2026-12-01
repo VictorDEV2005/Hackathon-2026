@@ -105,6 +105,19 @@
             @include('prototype.water-meters')
         @elseif ($section === 'configuracion')
             @include('prototype.water-settings')
+        @elseif ($section === 'hydromap-3d')
+            <section class="panel">
+                @if ($plan?->includes_3d)
+                    <h2>HidroMap 3D incluido</h2>
+                    <p>Tu empresa tiene acceso al servicio. El visor estará disponible cuando se implemente y haya un modelo para tu instalación.</p>
+                @else
+                    <h2>HidroMap 3D requiere Plan 2</h2>
+                    <p>{{ $plan?->name ?? 'Sin suscripción vigente registrada' }}</p>
+                @endif
+                @if ($waterPolicy->canOpenSection($context['membership'], 'configuracion'))
+                    <a class="text-link" href="{{ route('prototype.show', 'configuracion') }}">Consultar plan</a>
+                @endif
+            </section>
         @elseif ($section === 'reportes')
             <section class="panel"><h2>Exportar resumen del periodo</h2>
                 @include('prototype.water-form', ['operation' => 'report', 'filters' => $filters + ['report_type' => $context['reportType']], 'submit' => 'Generar reporte', 'fields' => [

@@ -17,6 +17,7 @@
             'historical' => false,
         ];
         $navigation = config('hydromap.navigation');
+        $navigationMembership = $context['membership'] ?? $navigationMembership ?? null;
         $environmentalLayout = in_array($currentPage['slug'], ['aguas-residuales', 'cumplimiento', 'laboratorios'], true) || request()->routeIs('login');
         $navIcons = [
             'dashboard' => 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -44,9 +45,15 @@
         </a>
         <nav class="sidebar-nav" aria-label="Navegación principal">
             @foreach ($navigation as $group)
+                @php($items = array_filter($group['items'], fn ($item) => match ($item['slug']) {
+                    'hydromap-3d' => (bool) ($plan->includes_3d ?? false),
+                    'usuarios', 'configuracion' => $navigationMembership && $waterPolicy->canOpenSection($navigationMembership, $item['slug']),
+                    default => true,
+                }))
+                @continue($items === [])
                 <div class="nav-group">
                     <p class="nav-heading">{{ $group['label'] }}</p>
-                    @foreach ($group['items'] as $item)
+                    @foreach ($items as $item)
                         <a class="nav-link" href="{{ route('prototype.show', ['section' => $item['slug'], ...($context ?? null ? ['installation' => $context['facility'], 'month' => $context['start']->format('Y-m')] : [])]) }}"
                             title="{{ $item['label'] }}" aria-label="{{ $item['label'] }}" @if ($currentPage['slug'] === $item['slug']) aria-current="page" @endif>
                             <svg class="nav-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $navIcons[$item['slug']] ?? 'M4 4h16v16H4z' }}"/></svg>

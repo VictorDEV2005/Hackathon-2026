@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Policies\EnvironmentalPolicy;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +17,7 @@ class EnvironmentalPrototypeTest extends TestCase
     {
         $this->withoutVite();
         $this->actingAs(User::factory()->make());
+        $this->partialMock(EnvironmentalPolicy::class)->shouldReceive('membership')->andReturn((object) ['role' => 'admin', 'facility_scope' => 'all']);
 
         $pages = [
             'aguas-residuales' => ['point', 'sampling', 'measurement'],
@@ -33,6 +35,20 @@ class EnvironmentalPrototypeTest extends TestCase
                 $response->assertSee('data-environment-form="'.$form.'"', false);
             }
         }
+    }
+
+    public function test_operator_sees_capture_forms_without_administrative_actions(): void
+    {
+        $this->withoutVite();
+        $this->actingAs(User::factory()->make());
+        $this->partialMock(EnvironmentalPolicy::class)->shouldReceive('membership')->andReturn((object) ['role' => 'operator', 'facility_scope' => 'assigned']);
+
+        $this->get(route('prototype.show', 'aguas-residuales'))->assertOk()->assertSee('Registrar medición')
+            ->assertDontSee('Registrar o editar punto de descarga')->assertDontSee('Usuarios y roles');
+        $this->get(route('prototype.show', 'cumplimiento'))->assertOk()->assertSee('Filtrar evaluación')
+            ->assertDontSee('Configurar criterio ambiental');
+        $this->get(route('prototype.show', 'laboratorios'))->assertOk()->assertSee('Adjuntar informe')
+            ->assertDontSee('Agregar laboratorio');
     }
 
     public function test_environmental_data_and_evidence_require_authentication(): void

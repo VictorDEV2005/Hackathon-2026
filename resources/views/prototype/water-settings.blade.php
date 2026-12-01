@@ -1,11 +1,16 @@
-@if ($role === 'admin')
+<section class="panel">
+    <h2>Plan de la empresa</h2>
+    <p>{{ $plan?->name ?? 'Sin suscripción vigente registrada' }}</p>
+    <p>HidroMap 3D · {{ $plan?->includes_3d ? 'Incluido' : 'Sin acceso en el plan actual' }}</p>
+</section>
+@if ($role === 'admin' && $context['membership']->facility_scope === 'all')
     <details class="panel"><summary>Información empresarial</summary>
         @include('prototype.water-form', ['operation' => 'organization', 'fields' => [
             ['name', 'Nombre', 'text', $context['organization']->name], ['timezone', 'Zona horaria IANA', 'text', $context['organization']->timezone],
         ]])
     </details>
 @endif
-@if ($canManage)
+@if ($role === 'admin')
     <details class="panel"><summary>Guardar meta mensual</summary>
         @include('prototype.water-form', ['operation' => 'target', 'fields' => [
             ['facility', 'Instalación', 'select', $context['facility'], $facilities], ['month', 'Mes', 'month', $filters['month']], ['value', 'Meta en m³', 'number'],

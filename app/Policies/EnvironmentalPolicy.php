@@ -28,10 +28,15 @@ class EnvironmentalPolicy
 
     public function write(object $membership, string $operation): void
     {
+        abort_unless($this->allowsWrite($membership, $operation), 403, 'Tu rol no puede realizar esta operación.');
+    }
+
+    public function allowsWrite(object $membership, string $operation): bool
+    {
         $managers = ['admin', 'manager', 'environmental_lead'];
         $roles = in_array($operation, ['sampling', 'measurement', 'study', 'report'], true)
             ? [...$managers, 'operator'] : $managers;
 
-        abort_unless(in_array($membership->role, $roles, true), 403, 'Tu rol no puede realizar esta operación.');
+        return in_array($membership->role, $roles, true);
     }
 }

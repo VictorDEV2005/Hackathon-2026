@@ -87,28 +87,6 @@
     @elseif ($environmental)
         @include('prototype.environment')
     @else
-        @if ($page['slug'] === 'hydromap-3d')
-            <section class="map-preview" aria-label="Vista previa ilustrativa del visor HidroMap 3D">
-                <div class="map-grid" aria-hidden="true"></div>
-                <div class="map-overlay map-overlay-top">
-                    <span class="map-dot"></span>
-                    <strong>Vista de instalación</strong>
-                    <span>Datos geoespaciales ilustrativos</span>
-                </div>
-                <div class="map-layer-card">
-                    <strong>Capas</strong>
-                    <span><i class="layer-dot water"></i>Medidores</span>
-                    <span><i class="layer-dot green"></i>Descargas</span>
-                    <span><i class="layer-dot amber"></i>Zonas de riesgo</span>
-                </div>
-                <div class="map-placeholder">
-                    <span class="map-pin" aria-hidden="true">⌖</span>
-                    <strong>El visor se muestra al habilitar el servicio</strong>
-                    <span>La navegación básica permanece disponible.</span>
-                </div>
-            </section>
-        @endif
-
         <section class="demo-card-grid" aria-label="Vista de demostración">
             @foreach ($demoCards as $card)
                 <article class="panel demo-card">
@@ -118,9 +96,6 @@
                     </div>
                     <h2>{{ $card['title'] }}</h2>
                     <p>{{ $card['detail'] }}</p>
-                    @if ($page['slug'] === 'hydromap-3d' && $loop->first)
-                        <button class="button button-secondary" type="button" data-demo-action="Solicitud de información registrada en esta demostración.">Solicitar información</button>
-                    @endif
                 </article>
             @endforeach
         </section>

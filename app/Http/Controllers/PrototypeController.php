@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Policies\EnvironmentalPolicy;
+use App\Policies\WaterPolicy;
+use App\Services\OrganizationSubscription;
 use App\Services\WaterWorkspace;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -96,7 +99,19 @@ class PrototypeController extends Controller
             return app(WaterController::class)->show($request, ['slug' => $section, ...self::PAGES[$section]]);
         }
 
+        $environmentalPolicy = app(EnvironmentalPolicy::class);
+        $environmentalPage = in_array($section, ['aguas-residuales', 'cumplimiento', 'laboratorios'], true);
+        $navigationMembership = $environmentalPage
+            ? $environmentalPolicy->membership($request->user(), $request->session()->get('environment_organization'))
+            : null;
+
         return view('prototype.show', [
+            'environmentalPolicy' => $environmentalPolicy,
+            'navigationMembership' => $navigationMembership,
+            'plan' => isset($navigationMembership->organization_id)
+                ? app(OrganizationSubscription::class)->activePlan($navigationMembership->organization_id)
+                : null,
+            'waterPolicy' => app(WaterPolicy::class),
             'page' => ['slug' => $section, ...self::PAGES[$section]],
             'dashboardMetrics' => [
                 ['label' => 'Consumo del periodo', 'value' => '8,420 m³', 'detail' => '↓ 6.4% vs. periodo anterior', 'tone' => 'positive'],
@@ -145,10 +160,6 @@ class PrototypeController extends Controller
                 ['title' => 'Consumo hídrico mensual', 'detail' => 'Vista previa · Toda la empresa · Noviembre 2026.', 'status' => 'Listo para revisar', 'tone' => 'positive'],
                 ['title' => 'Evaluación ambiental', 'detail' => 'Incluye criterios ilustrativos y mediciones disponibles.', 'status' => 'Datos de demostración', 'tone' => 'neutral'],
                 ['title' => 'Historial de reportes', 'detail' => 'Consulta las últimas vistas previas generadas.', 'status' => '3 reportes', 'tone' => 'neutral'],
-            ],
-            'hydromap-3d' => [
-                ['title' => 'Servicio no habilitado', 'detail' => 'Esta instalación aún no cuenta con HidroMap 3D. El resto de HidroMap sigue disponible.', 'status' => 'Servicio avanzado opcional', 'tone' => 'neutral'],
-                ['title' => 'Capas disponibles en el prototipo', 'detail' => 'Medidores · Sensores · Descargas · Zonas de riesgo.', 'status' => 'Vista ilustrativa', 'tone' => 'neutral'],
             ],
             'usuarios' => [
                 ['title' => 'Ana Ruiz', 'detail' => 'Administración · Toda la empresa.', 'status' => 'Activo', 'tone' => 'positive'],

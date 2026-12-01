@@ -51,11 +51,11 @@ class ExampleTest extends TestCase
         $this->post(route('login.company.store'), ['company' => 1])->assertRedirect(route('login'));
     }
 
-    public function test_authenticated_users_can_open_the_advanced_service_page(): void
+    public function test_the_advanced_service_requires_login(): void
     {
         $this->withoutVite();
+        $this->get('/prototipo/hydromap-3d')->assertRedirect(route('login'));
         $this->actingAs(User::factory()->make());
-        $this->get('/prototipo/hydromap-3d')->assertOk()->assertSee('Servicio no habilitado');
         $this->get('/prototipo/no-existe')->assertNotFound();
     }
 }

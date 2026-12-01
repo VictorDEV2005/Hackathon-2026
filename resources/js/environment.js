@@ -1,6 +1,6 @@
 const workspace = document.querySelector('[data-environment]');
 
-if (workspace?.querySelector('[data-environment-form]')) initializeEnvironment(workspace);
+if (workspace) initializeEnvironment(workspace);
 
 async function initializeEnvironment(root) {
     const context = document.querySelector('#installation-selector');

@@ -17,7 +17,7 @@ use Throwable;
 
 class WaterWorkspace
 {
-    public const SECTIONS = ['dashboard', 'instalaciones', 'medidores', 'consumo', 'configuracion', 'reportes', 'usuarios', 'alertas', 'incidencias'];
+    public const SECTIONS = ['dashboard', 'instalaciones', 'medidores', 'consumo', 'configuracion', 'reportes', 'usuarios', 'alertas', 'incidencias', 'hydromap-3d'];
 
     public function __construct(private EnvironmentalPolicy $access, private WaterPolicy $policy) {}
 
@@ -72,6 +72,7 @@ class WaterWorkspace
                     abort_unless($this->members($context)->where('user_id', $input['responsible'])->where('is_active', true)->exists(), 404);
                 }
                 if ($operation === 'organization') {
+                    abort_unless($context['membership']->facility_scope === 'all', 403);
                     DB::table('organizations')->where('id', $organization)->update($input);
                 } elseif ($operation === 'membership') {
                     $invited = $this->changeMembership($context, $input);

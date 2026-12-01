@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WaterRequest;
+use App\Policies\WaterPolicy;
 use App\Services\EnvironmentalFollowup;
+use App\Services\OrganizationSubscription;
 use App\Services\WaterAnalytics;
 use App\Services\WaterReports;
 use App\Services\WaterWorkspace;
@@ -17,13 +19,22 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class WaterController extends Controller
 {
-    public function __construct(private WaterWorkspace $workspace, private WaterAnalytics $analytics, private WaterReports $reports, private EnvironmentalFollowup $followup) {}
+    public function __construct(
+        private WaterWorkspace $workspace,
+        private WaterAnalytics $analytics,
+        private WaterReports $reports,
+        private EnvironmentalFollowup $followup,
+        private OrganizationSubscription $subscriptions,
+        private WaterPolicy $waterPolicy,
+    ) {}
 
     public function show(Request $request, array $page): View
     {
         $context = $this->workspace->context($request);
         $scoped = fn (string $table) => $this->workspace->scoped($context, $table);
         $section = $page['slug'];
+        abort_unless($this->waterPolicy->canOpenSection($context['membership'], $section), 403);
+        $plan = $this->subscriptions->activePlan($context['organization']->id);
         $role = $context['membership']->role;
         $members = collect();
         if (in_array($role, ['admin', 'manager', 'environmental_lead'], true) && in_array($section, ['usuarios', 'instalaciones', 'alertas', 'incidencias'], true)) {
@@ -44,6 +55,7 @@ class WaterController extends Controller
                 'rates' => $scoped('water_rates')->latest('effective_from')->limit(100)->get(),
                 'summary' => $this->analytics->summary($context),
             ],
+            'hydromap-3d' => [],
             'alertas' => ['alerts' => $scoped('alerts')
                 ->when($request->filled('priority'), fn ($query) => $query->where('priority', $request->string('priority')->toString()))
                 ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
@@ -70,7 +82,7 @@ class WaterController extends Controller
         }
         $notifications = $scoped('alerts')->where('status', 'open')->latest('detected_at')->limit(5)->get();
 
-        return view('prototype.water', $data + compact('context', 'page', 'role', 'members', 'notifications'));
+        return view('prototype.water', $data + compact('context', 'page', 'role', 'members', 'notifications', 'plan') + ['waterPolicy' => $this->waterPolicy]);
     }
 
     public function store(WaterRequest $request, string $operation): RedirectResponse

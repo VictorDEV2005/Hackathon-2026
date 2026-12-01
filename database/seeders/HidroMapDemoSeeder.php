@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Connection;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -22,10 +23,10 @@ class HidroMapDemoSeeder extends Seeder
                 throw new RuntimeException('Aplica primero las migraciones en el esquema de HidroMap.');
             }
 
-            $basic = $this->price($db, 'demo-hidrico', 'Demo · Gestión hídrica', 990, false);
-            $environmental = $this->price($db, 'demo-ambiental', 'Demo · Gestión ambiental', 1490, true);
+            $basic = $this->price($db, 'demo-hidrico', 'Básico', 990, false);
+            $advanced = $this->price($db, 'demo-ambiental', 'Plan 2 · HidroMap 3D', 1490, true);
 
-            $north = $this->organization($db, 'demo-horizonte', 'Demo · Grupo Horizonte', $environmental, 1490);
+            $north = $this->organization($db, 'demo-horizonte', 'Demo · Grupo Horizonte', $advanced, 1490);
             $south = $this->organization($db, 'demo-claragua', 'Demo · Claragua', $basic, 990);
 
             $admin = $this->member($db, $north, 'admin@hidromap-demo.example', 'Laura Méndez', 'admin', 'all');
@@ -39,11 +40,10 @@ class HidroMapDemoSeeder extends Seeder
         });
     }
 
-    private function price(Connection $db, string $code, string $name, int $amount, bool $environmental): int
+    private function price(Connection $db, string $code, string $name, int $amount, bool $includes3d): int
     {
-        $db->table('plans')->insertOrIgnore([
-            'code' => $code, 'name' => $name, 'max_facilities' => 5, 'max_members' => 10,
-            'max_meters' => 20, 'includes_environmental' => $environmental, 'is_active' => false,
+        $db->table('plans')->updateOrInsert(['code' => $code], [
+            'name' => $name, 'includes_environmental' => true, 'includes_3d' => $includes3d, 'is_active' => true,
         ]);
         $plan = $db->table('plans')->where('code', $code)->value('id');
         $key = ['plan_id' => $plan, 'currency' => 'MXN', 'billing_interval' => 'month', 'effective_from' => self::START];
@@ -63,11 +63,17 @@ class HidroMapDemoSeeder extends Seeder
             throw new RuntimeException("La empresa {$slug} ya tiene otra suscripción vigente.");
         }
 
+        $periodStart = Carbon::now('UTC');
+        $periodEnd = $periodStart->copy()->addMonthNoOverflow();
         if (! $existing) {
             $subscriptions->insert([
                 'organization_id' => $organization, 'plan_price_id' => $price, 'agreed_amount' => $amount,
-                'currency' => 'MXN', 'billing_interval' => 'month', 'status' => 'active', 'started_at' => self::START,
-                'current_period_start' => self::START, 'current_period_end' => '2026-12-01 00:00:00+00',
+                'currency' => 'MXN', 'billing_interval' => 'month', 'status' => 'active', 'started_at' => $periodStart->toIso8601String(),
+                'current_period_start' => $periodStart->toIso8601String(), 'current_period_end' => $periodEnd->toIso8601String(),
+            ]);
+        } elseif ($existing->status === 'active' && $periodStart->greaterThanOrEqualTo(Carbon::parse($existing->current_period_end))) {
+            $subscriptions->where('id', $existing->id)->update([
+                'current_period_start' => $periodStart->toIso8601String(), 'current_period_end' => $periodEnd->toIso8601String(),
             ]);
         }
 
