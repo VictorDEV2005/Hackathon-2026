@@ -1,8 +1,9 @@
 <section class="hero">
 <div class="hero-content">    
-<h1>HydroMap</h1>
+<h1>HidroMap</h1>
     <p>Gestiona el agua, protege el futuro.</p>
-    <p>Plataforma empresarial alineada al ODS 6 que controla el consumo, los costos, las aguas residuales y el cumplimiento ambiental con reportes automatizados y la opción de HydroMap 3D.</p>
+    <p>Controla el consumo, supervisa descargas y da seguimiento ambiental a tus instalaciones.<br>
+    Levantamientos con drones, modelos 3D y alertas tempranas alineados al ODS 6: Agua limpia y saneamiento.</p>
     <a class="btn btn-primary" href="{{ route('prototype.show', 'dashboard', false) }}">Ingresar al sistema</a>
     <a class="btn btn-secondary" href="#plans">Ver planes</a>
 </div>
