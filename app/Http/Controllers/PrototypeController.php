@@ -76,7 +76,7 @@ class PrototypeController extends Controller
             'title' => 'HidroMap 3D',
             'category' => 'Servicios avanzados',
             'historical' => false,
-            'description' => 'Explorador geoespacial de capas hídricas y ambientales.',
+            'description' => 'Explora los modelos tridimensionales de tus instalaciones.',
         ],
         'usuarios' => [
             'title' => 'Usuarios y roles',

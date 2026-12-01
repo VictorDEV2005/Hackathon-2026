@@ -6,6 +6,7 @@ use App\Http\Requests\WaterRequest;
 use App\Policies\WaterPolicy;
 use App\Services\EnvironmentalFollowup;
 use App\Services\OrganizationSubscription;
+use App\Services\SurveyModels;
 use App\Services\WaterAnalytics;
 use App\Services\WaterReports;
 use App\Services\WaterWorkspace;
@@ -25,6 +26,7 @@ class WaterController extends Controller
         private WaterReports $reports,
         private EnvironmentalFollowup $followup,
         private OrganizationSubscription $subscriptions,
+        private SurveyModels $surveyModels,
         private WaterPolicy $waterPolicy,
     ) {}
 
@@ -55,7 +57,7 @@ class WaterController extends Controller
                 'rates' => $scoped('water_rates')->latest('effective_from')->limit(100)->get(),
                 'summary' => $this->analytics->summary($context),
             ],
-            'hydromap-3d' => [],
+            'hydromap-3d' => ['surveyModel' => $plan?->includes_3d ? $this->surveyModels->latest($context) : null],
             'alertas' => ['alerts' => $scoped('alerts')
                 ->when($request->filled('priority'), fn ($query) => $query->where('priority', $request->string('priority')->toString()))
                 ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))

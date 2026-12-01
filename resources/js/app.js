@@ -1,5 +1,6 @@
 import './bootstrap';
 import './environment';
+import './survey-viewer';
 
 const readingPanel = document.querySelector('[data-reading-estimates]');
 if (readingPanel) {

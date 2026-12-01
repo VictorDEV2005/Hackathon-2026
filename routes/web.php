@@ -5,12 +5,15 @@ use App\Http\Controllers\EnvironmentalSessionController;
 use App\Http\Controllers\PasswordRecoveryController;
 use App\Http\Controllers\PrototypeController;
 use App\Http\Controllers\ReservoirController;
+use App\Http\Controllers\SurveyModelController;
 use App\Http\Controllers\WaterController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [EnvironmentalSessionController::class, 'create']);
 Route::middleware('auth')->group(function (): void {
+    Route::get('/hidromap-3d/modelo/{facility}', [SurveyModelController::class, 'show'])
+        ->whereNumber('facility')->name('survey-model.show');
     Route::get('/prototipo/{section}', [PrototypeController::class, 'show'])->name('prototype.show');
     Route::get('/presas', [ReservoirController::class, 'index'])->name('reservoirs.index');
     Route::get('/presas/{reservoir}', [ReservoirController::class, 'show'])->name('reservoirs.show');

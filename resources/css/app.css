@@ -381,6 +381,15 @@ body.navigation-collapsed .sidebar-footer { justify-content: center; }
 .chart-empty { padding: 12px 0; color: var(--muted); }
 .water-comparison-period { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .chart-table { margin: 10px 0 4px; }
+.survey-viewer-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.survey-viewer-heading p { color: var(--muted); }
+.survey-viewer-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.survey-viewer-controls button:disabled { opacity: .6; cursor: default; }
+.survey-viewer-stage { position: relative; overflow: hidden; min-height: 360px; height: min(60vh, 640px); border: 1px solid var(--line); border-radius: 12px; background: #edf4f6; }
+.survey-viewer-stage model-viewer { display: block; width: 100%; height: 100%; --poster-color: transparent; }
+.survey-viewer-feedback { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; color: var(--navy); pointer-events: none; }
+.survey-viewer-feedback[hidden] { display: none; }
+.survey-viewer-feedback progress { width: min(260px, 100%); accent-color: var(--action); }
 .status-pill { max-width: none; white-space: normal; font-size: 11px; }
 .environment-workspace form { gap: 16px; }
 .matrix-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 12px; }

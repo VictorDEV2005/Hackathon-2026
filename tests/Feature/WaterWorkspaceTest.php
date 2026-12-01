@@ -7,6 +7,7 @@ use App\Services\WaterWorkspace;
 use Database\Seeders\HidroMapDemoSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 use ZipArchive;
@@ -18,6 +19,7 @@ class WaterWorkspaceTest extends TestCase
         $this->postJson(route('water.store', 'facility'))->assertUnauthorized();
         $this->get(route('water.report', 1))->assertRedirect(route('login'));
         $this->get(route('water.evidence', ['reading', 1]))->assertRedirect(route('login'));
+        $this->get(route('survey-model.show', 1))->assertRedirect(route('login'));
     }
 
     public function test_password_recovery_returns_the_same_message_for_any_valid_email(): void
@@ -152,6 +154,7 @@ class WaterWorkspaceTest extends TestCase
             $this->markTestSkipped('Requiere un esquema PostgreSQL aislado y migrado.');
         }
         $this->withoutVite();
+        Storage::fake('local');
         DB::beginTransaction();
 
         try {
@@ -174,8 +177,24 @@ class WaterWorkspaceTest extends TestCase
             $this->get(route('prototype.show', 'configuracion'))->assertForbidden();
             $this->postJson(route('water.store', 'organization'), ['name' => 'Nombre ficticio', 'timezone' => 'UTC'])->assertForbidden();
 
+            $north = DB::table('facilities')->where('organization_id', $advancedOrganization)->where('code', 'NORTE')->value('id');
+            $otherSite = DB::table('facilities')->where('organization_id', $advancedOrganization)->where('code', 'BAJIO')->value('id');
+            $file = tempnam(sys_get_temp_dir(), 'survey-');
+            $json = str_pad('{"asset":{"version":"2.0"},"meshes":[{"primitives":[]}]}', 56);
+            file_put_contents($file, 'glTF'.pack('V3', 2, 20 + strlen($json), strlen($json)).'JSON'.$json);
+            try {
+                $this->artisan('hidromap:import-model', ['file' => $file, 'organization' => 'demo-horizonte', 'facility' => 'NORTE'])->assertSuccessful();
+            } finally {
+                unlink($file);
+            }
+            $this->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('<model-viewer', false);
+            $this->get(route('survey-model.show', $north))->assertOk()->assertHeader('Content-Type', 'model/gltf-binary');
+            $this->get(route('survey-model.show', $otherSite))->assertNotFound();
+            $this->actingAs($basic)->get(route('survey-model.show', $north))->assertNotFound();
+            $this->actingAs($operator);
             DB::table('subscriptions')->where('organization_id', $advancedOrganization)->update(['status' => 'past_due']);
             $this->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('HidroMap 3D requiere Plan 2');
+            $this->get(route('survey-model.show', $north))->assertForbidden();
         } finally {
             DB::rollBack();
         }

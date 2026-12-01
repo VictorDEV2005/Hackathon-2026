@@ -101,8 +101,10 @@
                                 <option value="{{ $site->id }}" @selected((string) $site->id === $context['facility'])>{{ $site->name }}</option>
                             @endforeach
                         </select>
-                        <label class="sr-only" for="period-selector">Periodo histórico</label>
-                        <input class="context-select" id="period-selector" name="month" type="month" value="{{ $context['start']->format('Y-m') }}">
+                        @unless ($currentPage['slug'] === 'hydromap-3d')
+                            <label class="sr-only" for="period-selector">Periodo histórico</label>
+                            <input class="context-select" id="period-selector" name="month" type="month" value="{{ $context['start']->format('Y-m') }}">
+                        @endunless
                         <button class="text-button">Aplicar</button>
                     </form>
                     <details class="water-notifications">
