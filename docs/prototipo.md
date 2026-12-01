@@ -13,6 +13,10 @@ El dashboard empresarial es el punto de entrada. La instalación puede ser una f
 
 Mantén en la barra superior la ruta de navegación, el selector de instalación, el periodo cuando corresponda, las notificaciones, la empresa y el perfil. El selector permite cambiar entre toda la empresa y una instalación.
 
+La implementación visual de esta etapa usa `/prototipo/{sección}` para recorrer estas pantallas, con el dashboard empresarial como entrada. El menú lateral se puede contraer en escritorio y abrir/cerrar en móvil. El contexto superior muestra empresa, instalación, periodo histórico cuando aplica, perfil y un centro de notificaciones con estado de lectura demostrativo. Las opciones de instalación representan únicamente las instalaciones ficticias incluidas aquí; no constituyen una comprobación de autorización ni filtran datos.
+
+El dashboard y las pantallas de Gestión Ambiental y Servicios Avanzados contienen ejemplos visuales ficticios para facilitar la revisión de los recorridos y estados. Los módulos de otras asignaciones no implementan todavía operaciones, persistencia, permisos, descarga de informes ni integraciones. La pantalla HydroMap 3D muestra expresamente el estado cuando el servicio no está habilitado. Las pantallas visuales sirven como referencia para alinear el prototipo en Figma; no actualizan el archivo de Figma automáticamente.
+
 ## Recorridos a prototipar
 
 1. **Consumo.** Elegir instalación y medidor, capturar lectura, mostrar el cálculo y actualizar los indicadores. Representar la alerta de consumo inusual cuando corresponda.

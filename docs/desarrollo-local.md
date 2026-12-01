@@ -10,7 +10,7 @@ En el equipo de arranque, PHP y Composer están instalados fuera del `PATH`. Par
 $env:Path = "C:\php\php-8.4.26-Win32-vs17-x64;C:\composer;$env:Path"
 ```
 
-## Abrir el catálogo local
+## Abrir el prototipo local
 
 Desde la raíz, instala las dependencias y genera una clave de aplicación. Copia `.env.example` solo en la primera instalación.
 
@@ -18,10 +18,11 @@ Desde la raíz, instala las dependencias y genera una clave de aplicación. Copi
 composer install
 Copy-Item .env.example .env
 php artisan key:generate
-php artisan serve
+npm ci
+npm run start
 ```
 
-Abre `http://127.0.0.1:8000/presas`. El catálogo inicial usa datos de demostración en memoria y puede abrirse antes de configurar PostgreSQL.
+`npm run start` compila los estilos y scripts antes de iniciar Laravel en el puerto 8000. Deja esa terminal abierta. En una instalación local visita `http://127.0.0.1:8000`; en VS Code remoto abre el puerto 8000 desde **Ports** y usa la URL reenviada, no `localhost` del navegador. Los assets se sirven desde la misma aplicación. Para recarga en vivo al editar CSS o JavaScript, ejecuta `npm run dev` en otra terminal.
 
 ## Configurar PostgreSQL
 
@@ -40,10 +41,9 @@ Configura la contraseña local en `.env`. Si `php -m` no muestra `pdo_pgsql`, ha
 
 ## Iniciar y verificar
 
-Desde la raíz, con PostgreSQL configurado:
+Para validar una compilación de producción desde la raíz:
 
 ```powershell
-npm ci
 php artisan migrate
 npm run build
 php artisan serve
