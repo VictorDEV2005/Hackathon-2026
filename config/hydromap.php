@@ -48,7 +48,7 @@ return [
         [
             'label' => 'Servicios avanzados',
             'items' => [
-                ['label' => 'HydroMap 3D', 'slug' => 'hydromap-3d'],
+                ['label' => 'HidroMap 3D', 'slug' => 'hydromap-3d'],
             ],
         ],
         [

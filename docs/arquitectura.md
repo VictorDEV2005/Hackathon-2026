@@ -29,6 +29,20 @@ docs/                     Documentación del proyecto
 - **laboratories** y **reports**. Registran estudios, evidencias y reportes por alcance y periodo.
 - **alerts**. Una alerta conserva instalación, origen, fecha, prioridad, estado y responsable. Su origen puede ser un medidor, un punto de descarga u otra obligación registrada.
 - **incidents** e **incident_events**. Una incidencia puede originarse en una alerta y conserva estado y responsable. Los eventos registran actor, fecha y cambio realizado.
-- **surveys**, **survey_assets** y **risk_zones**. Son recursos opcionales de HydroMap 3D vinculados a la instalación.
+- **surveys**, **survey_assets** y **risk_zones**. Son recursos opcionales de HidroMap 3D vinculados a la instalación.
 
 Usa claves foráneas e índices para las relaciones consultadas y para el alcance por organización. Define las unidades en el modelo y conserva fechas en UTC con presentación local. Separa el estado de verificación de la alerta del estado de atención de la incidencia.
+
+## Persistencia ambiental
+
+Aguas residuales, Cumplimiento normativo y Laboratorios usan las rutas autenticadas de `/ambiental`. Laravel deriva la organización de una membresía activa y limita puntos, muestras, resultados y evidencias a las instalaciones autorizadas. El directorio de laboratorios pertenece a la organización. Los roles admin, manager y environmental_lead pueden configurar el módulo. El rol operator puede programar muestreos, registrar mediciones, solicitar estudios y adjuntar informes dentro de su alcance.
+
+La migración `2026_11_30_000001_extend_environmental_workflows` amplía las tablas existentes. `discharge_samples` distingue muestras programadas, mediciones y solicitudes con un laboratorio asignado. Los resultados conservan la unidad, la clasificación y el identificador de la versión aplicada. Agregar un criterio evalúa los resultados pendientes dentro de su vigencia. Las escrituras de criterios y mediciones se serializan por punto. PostgreSQL conserva la ruta del archivo y Laravel autoriza la descarga desde el disco privado.
+
+## Gestión hídrica y seguimiento autenticados
+
+- Los formularios operativos se autorizan con la membresía activa. Administración total controla membresías. Administración y gerencia gestionan inventario y configuración hídrica. Operación captura lecturas manuales. El responsable ambiental gestiona alertas e incidencias. Mantenimiento registra acciones únicamente en las incidencias asignadas y el cierre requiere un perfil responsable.
+- Una lectura acumulativa utiliza la lectura anterior como referencia. Se rechazan fechas anteriores, duplicadas o futuras. Un reinicio o sustitución explícitos abren una línea base. Cada delta se asigna a la fecha local de la lectura con la tarifa de esa fecha. Una vigencia tarifaria termina al iniciar su fecha de fin. Los costos agregados requieren una tarifa en MXN para cada lectura del alcance.
+- Los reportes conservan una copia de sus cifras, el alcance de las instalaciones y el solicitante. La descarga vuelve a validar el alcance vigente. La migración `2026_11_30_000002_extend_water_workspace` añade tipo de medidor, motivo de línea base, instantáneas de reportes y claves de deduplicación de alertas.
+- El motor evalúa límites ambientales, próximos muestreos, acreditaciones, metas y medidores. El consumo inusual usa un umbral inicial de 50 % sobre la referencia de las dos tasas anteriores. La posible fuga requiere dos intervalos consecutivos por encima de esa referencia y se registra como alerta para revisión. Estos umbrales son decisiones técnicas iniciales para validación del equipo.
+- El dashboard permite comparar dos meses dentro del mismo alcance autorizado. Los intervalos se alinean por día del mes o por bloques consecutivos de siete días. Un intervalo sin lecturas aparece como «Sin datos».

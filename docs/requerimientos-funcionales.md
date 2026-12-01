@@ -1,6 +1,6 @@
-# Requerimientos funcionales de HydroMap
+# Requerimientos funcionales de HidroMap
 
-HydroMap permite a una empresa controlar el consumo y costo del agua por instalación, monitorear descargas y dar seguimiento a requisitos ambientales. Este documento describe el comportamiento previsto del producto. La etapa actual valida los recorridos en Figma con datos ficticios. El acceso, la captura, las evaluaciones y las exportaciones se simulan en el prototipo.
+HidroMap permite a una empresa controlar el consumo y costo del agua por instalación, monitorear descargas y dar seguimiento a requisitos ambientales. Este documento describe el comportamiento previsto del producto. La etapa actual valida los recorridos en Figma con datos ficticios. El acceso, la captura, las evaluaciones y las exportaciones se simulan en el prototipo.
 
 [Prototipo empresarial en Figma](https://www.figma.com/proto/VQlOBasDsCH9YjVkBByL7q/?node-id=96-7371) · [Prioridades del MVP](mvp.md) · [Navegación del prototipo](prototipo.md)
 
@@ -111,11 +111,11 @@ El responsable ambiental podrá administrar un directorio de laboratorios, consu
 
 ## Servicios avanzados
 
-### RF-16 · HydroMap 3D y levantamientos
+### RF-16 · HidroMap 3D y levantamientos
 
 Cuando el servicio esté habilitado, el usuario autorizado podrá consultar levantamientos, comparar fechas y explorar el modelo de una instalación. El visor ofrecerá vista satelital, navegación 3D, panel de capas y detalle de medidores, sensores, descargas, zonas de riesgo e incidencias georreferenciadas.
 
-**Aceptación.** La ficha muestra Modelo 3D cuando hay un modelo disponible. Al seleccionar un punto en el visor se muestra su información contextual. Sin el servicio habilitado, HydroMap 3D presenta un estado informativo con opción de solicitar información y los flujos de gestión hídrica siguen disponibles.
+**Aceptación.** La ficha muestra Modelo 3D cuando hay un modelo disponible. Al seleccionar un punto en el visor se muestra su información contextual. Sin el servicio habilitado, HidroMap 3D presenta un estado informativo con opción de solicitar información y los flujos de gestión hídrica siguen disponibles.
 
 ### RF-17 · Captura automática e integraciones
 

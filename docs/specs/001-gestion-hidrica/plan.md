@@ -12,7 +12,7 @@ Laravel 13, PHP 8.3 o posterior, PostgreSQL, Blade y Vite. La raíz contiene el 
 - **Autorización.** Recuperar cada recurso dentro de la organización y las instalaciones autorizadas. Usar políticas para las acciones y el acceso a archivos privados. El parámetro de instalación o periodo de una solicitud solo sirve como filtro.
 - **Captura.** Usar Form Requests para validar entrada y una transacción para recuperar la última lectura, calcular y guardar. Aplicar restricciones de base de datos y serializar capturas del mismo medidor para evitar consumos inconsistentes.
 - **Agregación.** Compartir la lógica de filtros, unidades, fechas y cálculos entre dashboard y reportes. Usar aritmética decimal para volúmenes y costos. Documentar la regla de vigencia y redondeo antes de implementarla.
-- **Interfaz.** Usar Blade con el sistema visual de HydroMap. Reutilizar componentes para navegación, filtros, métricas, formularios, tablas y estados sin datos.
+- **Interfaz.** Usar Blade con el sistema visual de HidroMap. Reutilizar componentes para navegación, filtros, métricas, formularios, tablas y estados sin datos.
 - **Migración del prototipo.** Revisar referencias a `/presas` antes de cambiar la portada a la experiencia empresarial. Actualizar documentación y pruebas al cambiar la entrada.
 
 ## Secuencia y verificaciones

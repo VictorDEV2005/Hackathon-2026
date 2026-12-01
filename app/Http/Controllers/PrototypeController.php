@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\WaterWorkspace;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PrototypeController extends Controller
@@ -34,14 +36,14 @@ class PrototypeController extends Controller
         'aguas-residuales' => [
             'title' => 'Aguas residuales',
             'category' => 'Gestión hídrica',
-            'historical' => true,
+            'historical' => false,
             'description' => 'Puntos de descarga, muestreos y resultados de laboratorio.',
         ],
         'cumplimiento' => [
             'title' => 'Cumplimiento normativo',
             'category' => 'Gestión ambiental',
-            'historical' => true,
-            'description' => 'Evaluación ilustrativa de mediciones frente a criterios vigentes.',
+            'historical' => false,
+            'description' => 'Evaluación de mediciones frente a los criterios vigentes en la fecha de muestreo.',
         ],
         'alertas' => [
             'title' => 'Alertas',
@@ -68,7 +70,7 @@ class PrototypeController extends Controller
             'description' => 'Directorio, acreditaciones y solicitudes de muestreo.',
         ],
         'hydromap-3d' => [
-            'title' => 'HydroMap 3D',
+            'title' => 'HidroMap 3D',
             'category' => 'Servicios avanzados',
             'historical' => false,
             'description' => 'Explorador geoespacial de capas hídricas y ambientales.',
@@ -87,9 +89,12 @@ class PrototypeController extends Controller
         ],
     ];
 
-    public function show(string $section): View
+    public function show(Request $request, string $section): View
     {
         abort_unless(isset(self::PAGES[$section]), 404);
+        if ($request->user() && in_array($section, WaterWorkspace::SECTIONS, true)) {
+            return app(WaterController::class)->show($request, ['slug' => $section, ...self::PAGES[$section]]);
+        }
 
         return view('prototype.show', [
             'page' => ['slug' => $section, ...self::PAGES[$section]],
@@ -126,16 +131,6 @@ class PrototypeController extends Controller
                 ['title' => 'Medidor de servicios · HBA-003', 'detail' => 'Hotel Bahía · Acumulativo · m³ · Integración', 'status' => 'Activo', 'tone' => 'positive'],
                 ['title' => 'Historial de lecturas', 'detail' => 'Consulta cronológica y variación por equipo.', 'status' => 'Datos ilustrativos', 'tone' => 'neutral'],
             ],
-            'aguas-residuales' => [
-                ['title' => 'Descarga norte · Planta Querétaro', 'detail' => 'Muestreo programado · 12 dic 2026 · Destino: alcantarillado.', 'status' => 'Próximo muestreo', 'tone' => 'notice'],
-                ['title' => 'DQO · Resultado de laboratorio', 'detail' => '148 mg/L · Criterio ilustrativo: 200 mg/L.', 'status' => 'Dentro del criterio', 'tone' => 'positive'],
-                ['title' => 'Muestra de salida · Hotel Bahía', 'detail' => 'Resultado de laboratorio aún no recibido.', 'status' => 'Pendiente de evaluación', 'tone' => 'neutral'],
-            ],
-            'cumplimiento' => [
-                ['title' => 'Descarga norte · DQO', 'detail' => '148 mg/L · Criterio vigente ilustrativo: 200 mg/L.', 'status' => 'Dentro de límite', 'tone' => 'positive'],
-                ['title' => 'Descarga sur · pH', 'detail' => '8.7 · Resultado próximo al límite ilustrativo.', 'status' => 'Próximo al límite', 'tone' => 'notice'],
-                ['title' => 'Hotel Bahía · SST', 'detail' => 'Muestra en proceso; no hay resultado disponible.', 'status' => 'Pendiente', 'tone' => 'neutral'],
-            ],
             'alertas' => [
                 ['title' => 'Consumo inusual · Planta Querétaro', 'detail' => 'Consumo 18% por encima de su promedio diario.', 'status' => 'Alta · Sin asignar', 'tone' => 'notice'],
                 ['title' => 'Muestreo próximo · Descarga norte', 'detail' => 'Fecha programada: 12 dic 2026.', 'status' => 'Observación', 'tone' => 'neutral'],
@@ -151,13 +146,8 @@ class PrototypeController extends Controller
                 ['title' => 'Evaluación ambiental', 'detail' => 'Incluye criterios ilustrativos y mediciones disponibles.', 'status' => 'Datos de demostración', 'tone' => 'neutral'],
                 ['title' => 'Historial de reportes', 'detail' => 'Consulta las últimas vistas previas generadas.', 'status' => '3 reportes', 'tone' => 'neutral'],
             ],
-            'laboratorios' => [
-                ['title' => 'Laboratorio AquaLab', 'detail' => 'Acreditación vigente · Cobertura: Querétaro y Guanajuato.', 'status' => 'Acreditado', 'tone' => 'positive'],
-                ['title' => 'Muestreo · Descarga norte', 'detail' => 'Solicitud para el 12 dic 2026.', 'status' => 'Programado', 'tone' => 'notice'],
-                ['title' => 'Informe de laboratorio', 'detail' => 'Consulta documentación y resultados recibidos.', 'status' => '1 informe nuevo', 'tone' => 'neutral'],
-            ],
             'hydromap-3d' => [
-                ['title' => 'Servicio no habilitado', 'detail' => 'Esta instalación aún no cuenta con HydroMap 3D. El resto de HydroMap sigue disponible.', 'status' => 'Servicio avanzado opcional', 'tone' => 'neutral'],
+                ['title' => 'Servicio no habilitado', 'detail' => 'Esta instalación aún no cuenta con HidroMap 3D. El resto de HidroMap sigue disponible.', 'status' => 'Servicio avanzado opcional', 'tone' => 'neutral'],
                 ['title' => 'Capas disponibles en el prototipo', 'detail' => 'Medidores · Sensores · Descargas · Zonas de riesgo.', 'status' => 'Vista ilustrativa', 'tone' => 'neutral'],
             ],
             'usuarios' => [

@@ -3,13 +3,16 @@
 @section('title', $page['title'])
 
 @section('content')
+    @php($environmental = in_array($page['slug'], ['aguas-residuales', 'cumplimiento', 'laboratorios'], true))
     <div class="page-heading">
         <div>
             <p class="eyebrow">{{ $page['category'] }}</p>
             <h1>{{ $page['title'] }}</h1>
             <p class="intro">{{ $page['description'] }}</p>
         </div>
-        <span class="demo-label"><span aria-hidden="true"></span> Prototipo · Datos ficticios</span>
+        @unless ($environmental)
+            <span class="demo-label"><span aria-hidden="true"></span> Prototipo · Datos ficticios</span>
+        @endunless
     </div>
 
     @if ($page['slug'] === 'dashboard')
@@ -81,9 +84,11 @@
                 </div>
             </section>
         </div>
+    @elseif ($environmental)
+        @include('prototype.environment')
     @else
         @if ($page['slug'] === 'hydromap-3d')
-            <section class="map-preview" aria-label="Vista previa ilustrativa del visor HydroMap 3D">
+            <section class="map-preview" aria-label="Vista previa ilustrativa del visor HidroMap 3D">
                 <div class="map-grid" aria-hidden="true"></div>
                 <div class="map-overlay map-overlay-top">
                     <span class="map-dot"></span>

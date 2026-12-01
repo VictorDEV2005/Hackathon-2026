@@ -49,7 +49,7 @@ npm run build
 php artisan serve
 ```
 
-Si todavía no hay un archivo `package-lock.json` al inicializar el proyecto, ejecuta `npm install` una vez y guarda el archivo generado. Ejecuta `php artisan db:seed` cuando existan los datos de demostración.
+Si todavía no hay un archivo `package-lock.json` al inicializar el proyecto, ejecuta `npm install` una vez y guarda el archivo generado.
 
 ```powershell
 php artisan test
@@ -58,3 +58,62 @@ npm run build
 ```
 
 Considera completado el primer hito cuando la aplicación abra localmente, las migraciones se apliquen a PostgreSQL y el flujo básico de pruebas pase.
+
+## Cargar datos de ejemplo
+
+Con PostgreSQL configurado y las migraciones aplicadas, ejecuta este seeder explícitamente en el entorno de demostración:
+
+```powershell
+php artisan db:seed --class=HidroMapDemoSeeder
+```
+
+El seeder carga dos empresas ficticias, tres membresías, tres instalaciones, tres medidores, nueve lecturas y dos suscripciones con importes ilustrativos en MXN. Se puede ejecutar nuevamente sin duplicar los registros. Las cuentas usan correos reservados y contraseñas aleatorias. Los datos pueden revisarse en PostgreSQL mientras se implementan las interfaces.
+
+## Probar los flujos ambientales
+
+1. Aplica `php artisan migrate` y recompila con `npm run build`.
+2. Abre `/acceso-ambiental` con una cuenta activa. En un entorno de demostración puedes asignar una contraseña a la cuenta ficticia sembrada con PowerShell.
+
+   ```powershell
+   $env:HIDROMAP_DEMO_PASSWORD = Read-Host -MaskInput "Contraseña para la cuenta ficticia"
+   try {
+       php artisan tinker --execute="\App\Models\User::where('email', 'admin@hidromap-demo.example')->firstOrFail()->update(['password' => getenv('HIDROMAP_DEMO_PASSWORD')]);"
+   } finally {
+       Remove-Item Env:HIDROMAP_DEMO_PASSWORD
+   }
+   ```
+
+3. Sigue el [recorrido ambiental](prototipo.md#recorrido-del-integrante-6) y recarga la página para verificar que los datos siguen disponibles.
+
+Para la prueba de integración, configura una base o esquema de pruebas separado con PostgreSQL y ejecuta `php artisan migrate --env=testing`. Activa `HYDROMAP_PG_TESTS=true` en ese entorno antes de `php artisan test`. La prueba usa registros ficticios y revierte sus cambios en la base.
+
+## Probar el espacio autenticado
+
+- Inicia sesión en `/acceso-ambiental`. El dashboard muestra la empresa y el alcance de la membresía. Usa el selector de instalación y mes para consultar datos históricos.
+- Registra una instalación y un medidor manual acumulativo. Captura 4820 como línea base y 4885 en una fecha posterior del mismo mes. Configura una tarifa de 20 MXN/m³ con vigencia que incluya la segunda fecha. El dashboard debe mostrar 65 m³ y un costo de 1 300 MXN.
+- Genera un resumen en Reportes y descárgalo desde el historial. La exportación Excel requiere la extensión `zip` de PHP.
+- Ejecuta `php artisan hidromap:evaluate-alerts` para evaluar reglas al momento, o mantén `php artisan schedule:work` en desarrollo. En un despliegue programa `php artisan schedule:run` cada minuto para que las reglas se evalúen cada hora.
+- Para que lleguen invitaciones y enlaces de restablecimiento, configura `APP_URL` y un proveedor de correo mediante las variables `MAIL_*` de `.env.example`. El transporte `log` sirve para pruebas locales.
+
+## Simular lecturas IoT
+
+Desde la raíz, con PostgreSQL conectado y los datos de ejemplo cargados:
+
+```powershell
+php artisan hidromap:simulate-meter --dry-run --count=3 --interval=1
+php artisan hidromap:simulate-meter --interval=5 --count=0
+```
+
+El primer comando muestra tres lecturas sin guardarlas. El segundo guarda una lectura cada cinco segundos hasta presionar **Ctrl+C**. Si omites `--count`, se generan diez lecturas. Si el controlador de PostgreSQL está deshabilitado, usa `php -d extension=pdo_pgsql artisan …`.
+
+El medidor inicial corresponde a `demo-horizonte`, instalación `NORTE`, código `MED-001`. Usa `--company`, `--facility` y `--meter` para elegir otro medidor de las empresas de ejemplo. `--spike-every=0` desactiva los picos. El simulador guarda lecturas automáticas directamente en PostgreSQL y deja los picos identificados en sus notas. Las pantallas actuales siguen mostrando sus datos de demostración.
+
+Para consultar los envíos en el SQL Editor de Supabase:
+
+```sql
+SELECT read_at, meter_id, reading_value, consumption_m3, notes
+FROM hydromap.meter_readings
+WHERE external_event_id LIKE 'sim-iot-%'
+ORDER BY read_at DESC
+LIMIT 20;
+```
