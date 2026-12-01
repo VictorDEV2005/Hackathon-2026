@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Facility;
 use App\Models\Meter;
+use App\Models\Organization;
+use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 
@@ -24,8 +26,10 @@ class MeterSeeder extends Seeder
             ['facility' => 'Centro Logístico', 'area' => 'Servicios', 'code' => 'MED-034', 'name' => 'Servicios', 'october' => 1450, 'november' => 1053, 'last_day' => 20],
         ];
 
+        $organization = Organization::firstOrCreate(['name' => config('hydromap.company')]);
+
         foreach ($catalog as $row) {
-            $facility = Facility::firstOrCreate(['name' => $row['facility']]);
+            $facility = Facility::updateOrCreate(['name' => $row['facility']], ['organization_id' => $organization->id]);
             $area = $facility->areas()->firstOrCreate(['name' => $row['area']]);
 
             $meter = Meter::updateOrCreate(['code' => $row['code']], [
@@ -54,7 +58,7 @@ class MeterSeeder extends Seeder
     private function baseline(Meter $meter, string $readAt): void
     {
         $meter->readings()->create([
-            'read_at' => $readAt,
+            'read_at' => Format::toUtc($readAt),
             'value' => 0,
             'unit' => 'm3',
             'source' => 'manual',
@@ -82,7 +86,7 @@ class MeterSeeder extends Seeder
             $value += $amounts[$i];
 
             $meter->readings()->create([
-                'read_at' => $date,
+                'read_at' => Format::toUtc($date),
                 'value' => $value,
                 'previous_value' => $previous,
                 'consumption' => $amounts[$i],

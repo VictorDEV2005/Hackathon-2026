@@ -325,3 +325,26 @@ tr.is-highlighted th, tr.is-highlighted td { background: #f1faf8; }
 .form-alert { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; color: #8a2f2f; background: #fdeeee; font-size: 12px; }
 .flash-message.is-error { border-color: #f0c6c3; color: #8a2f2f; background: #fdeeee; }
 .button:disabled { opacity: .6; cursor: progress; }
+
+/* Medidores · formulario, filtros, paginación */
+.heading-actions { flex-wrap: wrap; }
+.row-actions { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.check-row { display: flex !important; align-items: center; gap: 9px; margin-top: 16px !important; cursor: pointer; }
+.reading-dialog .check-row input { width: auto; margin: 0; }
+.form-panel { max-width: 640px; margin-bottom: 16px; }
+.form-panel label { display: block; margin: 14px 0 5px; color: #536773; font-size: 12px; font-weight: 650; }
+.form-panel input, .form-panel select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); background: var(--canvas); font: inherit; font-size: 14px; }
+.form-panel input[readonly] { color: #536773; }
+.form-panel .has-error { border-color: #d9534f; background: #fff7f6; }
+.form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.form-actions .button { margin-top: 0; min-height: 40px; font-size: 13px; text-decoration: none; }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; }
+.filter-bar label { display: block; margin-bottom: 5px; color: #536773; font-size: 12px; font-weight: 650; }
+.filter-bar select, .filter-bar input { min-width: 170px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; color: var(--ink); background: #fff; font: inherit; font-size: 13px; }
+.filter-bar .has-error { border-color: #d9534f; }
+.filter-actions { display: flex; gap: 10px; align-self: flex-end; }
+.filter-actions .button { margin-top: 0; min-height: 38px; text-decoration: none; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 16px; color: #536773; font-size: 12px; }
+.pager .button { margin-top: 0; text-decoration: none; }
+.button.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+a.button { text-decoration: none; }

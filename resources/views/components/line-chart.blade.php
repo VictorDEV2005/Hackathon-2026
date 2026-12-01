@@ -1,4 +1,4 @@
-@props(['values' => [], 'label' => 'Gráfica'])
+@props(['values' => [], 'label' => 'Gráfica', 'unit' => ''])
 @php
     // $values: [día => valor]. Se muestra como % del máximo del periodo.
     $max = max(array_merge([0], array_values($values)));
@@ -30,3 +30,12 @@
         @endif
     @endforeach
 </svg>
+<table class="sr-only">
+    <caption>{{ $label }} (datos por día)</caption>
+    <thead><tr><th scope="col">Día</th><th scope="col">Valor {{ $unit }}</th></tr></thead>
+    <tbody>
+        @foreach ($values as $day => $value)
+            <tr><td>{{ $day }}</td><td>{{ number_format($value, 0, ",", ".") }}</td></tr>
+        @endforeach
+    </tbody>
+</table>

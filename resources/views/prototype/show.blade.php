@@ -21,7 +21,7 @@
         </div>
         @if ($isDashboard)
             <div class="heading-actions">
-                @if ($meters->isNotEmpty())
+                @if ($dialogOptions->isNotEmpty())
                     <button class="button button-primary" type="button" data-reading-open>Registrar lectura</button>
                 @endif
                 <a class="button" href="{{ route('consumption.index') }}">Ver consumo</a>
@@ -49,7 +49,7 @@
         <div class="chart-grid">
             <section class="panel">
                 <div class="panel-heading"><div><h2>Consumo diario · % del máximo del periodo</h2></div></div>
-                <x-line-chart :values="$summary['daily']" label="Consumo diario"/>
+                <x-line-chart :values="$summary['daily']" label="Consumo diario" unit="m³"/>
             </section>
 
             <section class="panel">
@@ -70,7 +70,7 @@
         <div class="chart-grid">
             <section class="panel">
                 <div class="panel-heading"><div><h2>Evolución del costo · % del máximo del periodo</h2></div></div>
-                <x-line-chart :values="$summary['cost_curve']" label="Evolución del costo acumulado"/>
+                <x-line-chart :values="$summary['cost_curve']" label="Evolución del costo acumulado" unit="MXN"/>
             </section>
 
             <section class="panel alert-panel">

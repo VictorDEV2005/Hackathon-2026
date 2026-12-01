@@ -5,39 +5,21 @@ namespace Tests\Feature;
 use App\Models\Facility;
 use App\Models\Meter;
 use App\Models\MeterReading;
-use Database\Seeders\MeterSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Tests\Feature\Concerns\SeedsMeters;
 use Tests\TestCase;
 
 class MeterTest extends TestCase
 {
-    use RefreshDatabase;
-
-    private const SEEDED_READINGS = 96;
+    use RefreshDatabase, SeedsMeters;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->withoutVite();
-        $this->travelTo('2026-11-30 16:30:00');
-        $this->seed(MeterSeeder::class);
-    }
-
-    private function payload(array $overrides = []): array
-    {
-        return array_merge([
-            'meter' => 'MED-001',
-            'read_at' => '2026-11-30T16:30',
-            'value' => '4885',
-        ], $overrides);
-    }
-
-    private function latestReadingOf(string $code): MeterReading
-    {
-        return Meter::where('code', $code)->firstOrFail()->readings()->latest('read_at')->firstOrFail();
+        $this->seedMeters();
     }
 
     public function test_the_inventory_lists_meters_with_their_last_reading(): void
@@ -50,6 +32,7 @@ class MeterTest extends TestCase
             ->assertSee('4.820 m³')
             ->assertSee('3.291 m³')
             ->assertSee('Medidores inteligentes')
+            ->assertSee('Nuevo medidor')
             ->assertSee('Sin actualizar'); // MED-034, última lectura el 20 nov
     }
 
@@ -61,7 +44,8 @@ class MeterTest extends TestCase
             ->assertSee('Última lectura')
             ->assertSee('4.820 m³')
             ->assertSee('Lecturas recientes')
-            ->assertSee('Registrar lectura');
+            ->assertSee('Registrar lectura')
+            ->assertSee('datos por día'); // alternativa en texto de la gráfica
 
         $this->get('/prototipo/medidores/NOPE')->assertNotFound();
     }
@@ -115,6 +99,17 @@ class MeterTest extends TestCase
         $this->get('/prototipo/medidores/MED-001')->assertSee('4.885 m³')->assertSee('65 m³');
     }
 
+    public function test_dates_are_captured_in_local_time_and_stored_in_utc(): void
+    {
+        $this->post('/prototipo/medidores/lecturas', $this->payload())->assertSessionHasNoErrors();
+
+        $reading = $this->latestReadingOf('MED-001');
+
+        $this->assertSame('2026-11-30 22:30:00', $reading->read_at->format('Y-m-d H:i:s')); // UTC
+        $this->assertSame('16:30', $reading->local_read_at->format('H:i'));                 // México
+        $this->get('/prototipo/medidores/MED-001')->assertSee('· 16:30');
+    }
+
     public function test_the_first_reading_is_a_baseline_without_consumption(): void
     {
         $meter = Meter::create([
@@ -132,12 +127,31 @@ class MeterTest extends TestCase
         $this->get('/prototipo/dashboard')->assertSee('9.164 m³'); // la línea base no suma consumo
     }
 
-    public function test_a_failed_reading_from_the_dashboard_returns_there_with_errors(): void
+    public function test_a_new_baseline_allows_a_lower_value_without_consumption(): void
     {
-        $this->from('/prototipo/dashboard')
-            ->post('/prototipo/medidores/lecturas', $this->payload(['value' => '1']))
-            ->assertRedirect('/prototipo/dashboard')
-            ->assertSessionHasErrors('value');
+        $this->post('/prototipo/medidores/lecturas', $this->payload([
+            'value' => '12', 'baseline' => '1', 'notes' => 'Medidor sustituido',
+        ]))->assertSessionHasNoErrors()->assertSessionHas('status');
+
+        $this->assertDatabaseHas('meter_readings', [
+            'meter_id' => Meter::where('code', 'MED-001')->value('id'),
+            'value' => '12.000', 'is_baseline' => true, 'consumption' => null, 'previous_value' => null,
+            'notes' => 'Medidor sustituido',
+        ]);
+
+        $this->get('/prototipo/dashboard')->assertSee('9.164 m³'); // no suma ni resta consumo
+    }
+
+    public function test_a_new_baseline_requires_a_reason_and_still_requires_a_later_date(): void
+    {
+        $this->post('/prototipo/medidores/lecturas', $this->payload(['value' => '12', 'baseline' => '1']))
+            ->assertSessionHasErrors(['notes' => 'Explica el motivo de la nueva línea base (reinicio o sustitución).']);
+
+        $this->post('/prototipo/medidores/lecturas', $this->payload([
+            'value' => '12', 'baseline' => '1', 'notes' => 'Reinicio', 'read_at' => '2026-11-30T08:00',
+        ]))->assertSessionHasErrors('read_at');
+
+        $this->assertDatabaseCount('meter_readings', self::SEEDED_READINGS);
     }
 
     public function test_the_value_accepts_thousands_separators_and_comma_decimals(): void
@@ -148,7 +162,7 @@ class MeterTest extends TestCase
         $this->assertSame('4866.000', $this->latestReadingOf('MED-001')->value);
         $this->assertSame('46.000', $this->latestReadingOf('MED-001')->consumption);
 
-        $this->travelTo('2026-11-30 17:30:00');
+        $this->travelTo('2026-11-30 23:30:00');
         $this->post('/prototipo/medidores/lecturas', $this->payload(['value' => '4.866,5', 'read_at' => '2026-11-30T17:00']))
             ->assertSessionHasNoErrors();
 
@@ -185,6 +199,14 @@ class MeterTest extends TestCase
             ->post('/prototipo/medidores/lecturas', $this->payload())
             ->assertOk()
             ->assertSee('Lectura de MED-001 guardada. Consumo calculado: 65 m³.');
+    }
+
+    public function test_a_failed_reading_from_the_dashboard_returns_there_with_errors(): void
+    {
+        $this->from('/prototipo/dashboard')
+            ->post('/prototipo/medidores/lecturas', $this->payload(['value' => '1']))
+            ->assertRedirect('/prototipo/dashboard')
+            ->assertSessionHasErrors('value');
     }
 
     public function test_a_lower_value_is_rejected_and_nothing_is_saved(): void

@@ -16,7 +16,7 @@
         </div>
         @if ($reading)
             <a class="button button-primary" href="{{ route('prototype.show', 'dashboard') }}?lectura={{ $reading->id }}">Ver dashboard actualizado</a>
-        @elseif ($meters->isNotEmpty())
+        @elseif ($dialogOptions->isNotEmpty())
             <button class="button button-primary" type="button" data-reading-open>Registrar lectura</button>
         @endif
     </div>
@@ -37,7 +37,7 @@
     <div class="chart-grid">
         <section class="panel">
             <div class="panel-heading"><div><h2>Comportamiento del consumo</h2><p>% del máximo diario del periodo</p></div></div>
-            <x-line-chart :values="$summary['daily']" label="Comportamiento del consumo diario"/>
+            <x-line-chart :values="$summary['daily']" label="Comportamiento del consumo diario" unit="m³"/>
         </section>
 
         <section class="panel">
@@ -69,7 +69,7 @@
                 <tbody>
                     @forelse ($readings as $row)
                         <tr @class(['is-highlighted' => $reading?->is($row)])>
-                            <th scope="row">{{ $row->read_at->translatedFormat('d M Y') }}</th>
+                            <th scope="row">{{ $row->local_read_at->translatedFormat('d M Y') }}</th>
                             <td>{{ $row->meter->code }}</td>
                             <td>{{ $row->meter->facility->name }}</td>
                             <td>{{ MeterReading::format($row->value) }} {{ $row->meter->unitLabel() }}</td>

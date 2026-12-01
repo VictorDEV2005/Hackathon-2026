@@ -1,12 +1,13 @@
-{{-- Modal "Registrar lectura". Requiere $meters con facility, area y latestReading. --}}
-@if ($meters->isNotEmpty())
-    <dialog class="reading-dialog" id="reading-dialog" aria-labelledby="reading-title" data-open-on-load="{{ $errors->any() ? '1' : '0' }}">
+{{-- Modal "Registrar lectura". Requiere $dialogOptions: lista de arreglos (code, facility, area, unit, previous) de Meter::dialogOptions(). --}}
+@if ($dialogOptions->isNotEmpty())
+    @php($localNow = \App\Support\Format::local(now()))
+    <dialog class="reading-dialog" id="reading-dialog" aria-labelledby="reading-title" data-open-on-load="{{ $errors->any() && old('meter') !== null ? '1' : '0' }}">
         <form method="POST" action="{{ route('readings.store') }}" enctype="multipart/form-data" novalidate data-reading-form>
             @csrf
             <h2 id="reading-title">Registrar lectura</h2>
             <p class="field-hint"><span class="required" aria-hidden="true">*</span> Campo obligatorio</p>
 
-            @if ($errors->any())
+            @if ($errors->any() && old('meter') !== null)
                 <p class="form-alert" role="alert">Revisa los campos marcados antes de confirmar la lectura.</p>
             @endif
 
@@ -15,14 +16,14 @@
 
             <label for="reading-meter">Área y medidor <span class="required" aria-hidden="true">*</span></label>
             <select id="reading-meter" name="meter" required aria-required="true" aria-describedby="reading-meter-error" data-reading-meter @class(['has-error' => $errors->has('meter')])>
-                @foreach ($meters as $meter)
-                    <option value="{{ $meter->code }}"
-                        data-facility="{{ $meter->facility->name }}"
-                        data-previous="{{ $meter->latestReading?->value }}"
-                        data-previous-label="{{ $meter->latestReading ? \App\Models\MeterReading::format($meter->latestReading->value).' '.$meter->unitLabel() : 'Sin lecturas (línea base)' }}"
-                        data-unit="{{ $meter->unitLabel() }}"
-                        @selected(old('meter') === $meter->code)>
-                        {{ $meter->area?->name ?? 'Sin área' }} · {{ $meter->code }}
+                @foreach ($dialogOptions as $option)
+                    <option value="{{ $option['code'] }}"
+                        data-facility="{{ $option['facility'] }}"
+                        data-previous="{{ $option['previous'] }}"
+                        data-previous-label="{{ $option['previous'] !== null ? \App\Models\MeterReading::format($option['previous']).' '.$option['unit'] : 'Sin lecturas (línea base)' }}"
+                        data-unit="{{ $option['unit'] }}"
+                        @selected(old('meter') === $option['code'])>
+                        {{ $option['area'] ?? 'Sin área' }} · {{ $option['code'] }}
                     </option>
                 @endforeach
             </select>
@@ -30,7 +31,8 @@
 
             <label for="reading-date">Fecha y hora <span class="required" aria-hidden="true">*</span></label>
             <input id="reading-date" name="read_at" type="datetime-local" required aria-required="true" aria-describedby="reading-date-error"
-                value="{{ old('read_at', now()->format('Y-m-d\TH:i')) }}" max="{{ now()->format('Y-m-d\TH:i') }}" @class(['has-error' => $errors->has('read_at')])>
+                value="{{ old('read_at') ? \App\Support\Format::local(\Carbon\CarbonImmutable::parse(old('read_at'), 'UTC'))->format('Y-m-d\TH:i') : $localNow->format('Y-m-d\TH:i') }}"
+                max="{{ $localNow->format('Y-m-d\TH:i') }}" @class(['has-error' => $errors->has('read_at')])>
             <p class="field-error" id="reading-date-error" data-error-for="read_at">{{ $errors->first('read_at') }}</p>
 
             <label for="reading-previous">Lectura anterior</label>
@@ -42,7 +44,13 @@
             <p class="field-hint" id="reading-value-hint">Total que marca el medidor, en m³. Punto para miles (4.885) y coma para decimales (4.885,5). <strong data-reading-interpreted></strong></p>
             <p class="field-error" id="reading-value-error" data-error-for="value">{{ $errors->first('value') }}</p>
 
-            <label for="reading-notes">Observaciones</label>
+            <label class="check-row" for="reading-baseline">
+                <input id="reading-baseline" name="baseline" type="checkbox" value="1" @checked(old('baseline')) data-reading-baseline>
+                <span>Nueva línea base (reinicio o sustitución del medidor)</span>
+            </label>
+            <p class="field-hint">Úsalo solo si el medidor se reinició o se cambió: la lectura no genera consumo y no se compara con la anterior.</p>
+
+            <label for="reading-notes">Observaciones <span class="required" aria-hidden="true" data-notes-required hidden>*</span></label>
             <textarea id="reading-notes" name="notes" rows="2" maxlength="1000" aria-describedby="reading-notes-error">{{ old('notes') }}</textarea>
             <p class="field-error" id="reading-notes-error" data-error-for="notes">{{ $errors->first('notes') }}</p>
 

@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\Format;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -21,6 +24,18 @@ class MeterReading extends Model
             'consumption' => 'decimal:3',
             'is_baseline' => 'boolean',
         ];
+    }
+
+    /** Solo lecturas de medidores de la organización actual. */
+    public function scopeVisible(Builder $query): void
+    {
+        $query->whereIn('meter_readings.meter_id', Meter::query()->visible()->select('meters.id'));
+    }
+
+    /** Fecha y hora de la lectura en la zona de presentación (la BD conserva UTC). */
+    protected function localReadAt(): Attribute
+    {
+        return Attribute::get(fn () => Format::local($this->read_at));
     }
 
     public function meter(): BelongsTo

@@ -15,17 +15,18 @@ class MeterReadingController extends Controller
 {
     public function store(StoreMeterReadingRequest $request, RecordMeterReading $record): RedirectResponse
     {
-        $meter = Meter::where('code', $request->validated('meter'))->firstOrFail();
+        $meter = Meter::query()->visible()->where('code', $request->validated('meter'))->firstOrFail();
 
         $path = $request->file('evidence')?->store('meter-readings');
 
         try {
             $reading = $record->handle(
                 $meter,
-                CarbonImmutable::parse($request->validated('read_at')),
+                CarbonImmutable::parse($request->validated('read_at'), 'UTC'),
                 $request->validated('value'),
                 $request->validated('notes'),
                 $path,
+                (bool) $request->validated('baseline'),
             );
         } catch (\Throwable $e) {
             // No dejar archivos huérfanos si la captura se rechaza.
@@ -36,17 +37,19 @@ class MeterReadingController extends Controller
             throw $e;
         }
 
-        $message = $reading->is_baseline
-            ? "Primera lectura de {$meter->code} guardada como línea base."
-            : "Lectura de {$meter->code} guardada. Consumo calculado: "
-                .MeterReading::format($reading->consumption).' '.$meter->unitLabel().'.';
+        $message = match (true) {
+            $request->boolean('baseline') => "Nueva línea base de {$meter->code} guardada. No se calculó consumo.",
+            $reading->is_baseline => "Primera lectura de {$meter->code} guardada como línea base.",
+            default => "Lectura de {$meter->code} guardada. Consumo calculado: "
+                .MeterReading::format($reading->consumption).' '.$meter->unitLabel().'.',
+        };
 
         return redirect()->route('readings.show', $reading)->with('status', $message);
     }
 
     public function evidence(MeterReading $reading): StreamedResponse
     {
-        // Pendiente: autorizar por organización/instalación cuando exista autenticación.
+        // El alcance por organización ya se aplicó al resolver {reading}.
         abort_unless($reading->evidence_path && Storage::exists($reading->evidence_path), 404);
 
         return Storage::response($reading->evidence_path);

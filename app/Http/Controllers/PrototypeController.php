@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Meter;
 use App\Services\ConsumptionSummary;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 
 class PrototypeController extends Controller
@@ -97,9 +96,9 @@ class PrototypeController extends Controller
         return view('prototype.show', [
             'page' => ['slug' => $section, ...self::PAGES[$section]],
             'summary' => $section === 'dashboard' ? $summary->forMonth($summary->referenceMonth()) : [],
-            'meters' => $section === 'dashboard'
-                ? Meter::with(['facility', 'area', 'latestReading'])->orderBy('code')->get()
-                : new Collection,
+            'dialogOptions' => $section === 'dashboard'
+                ? Meter::dialogOptions()
+                : collect(),
             'demoCards' => $this->cardsFor($section),
         ]);
     }
