@@ -7,6 +7,14 @@ if (readingPanel) {
     const fields = readingPanel.querySelector('form').elements;
     const estimate = readingPanel.querySelector('[data-reading-estimate]');
 
+    // Misma regla que el servidor: "4.866" son 4866, "4.866,5" son 4866.5 y "4885.5" son 4885.5.
+    const parseReading = (input) => {
+        let text = String(input).replace(/[\s ]/g, '');
+        if (text.includes(',')) text = text.replace(/\./g, '').replace(',', '.');
+        else if (/^\d{1,3}(\.\d{3})+$/.test(text)) text = text.replace(/\./g, '');
+        return /^\d+(\.\d+)?$/.test(text) ? Number(text) : null;
+    };
+
     const updateReadingEstimate = () => {
         const meter = estimates[fields.meter.value];
         if (!meter) {
@@ -25,7 +33,12 @@ if (readingPanel) {
             estimate.textContent = detail;
             return;
         }
-        const delta = Number(fields.value.value) - (meter.type === 'cumulative' ? Number(previous) : 0);
+        const current = parseReading(fields.value.value);
+        if (current === null) {
+            estimate.textContent = `${detail} Escribe un número válido, por ejemplo 4.866 o 4.885,5.`;
+            return;
+        }
+        const delta = current - (meter.type === 'cumulative' ? Number(previous) : 0);
         estimate.textContent = delta < 0
             ? `${detail} Revisa el valor o confirma reinicio o sustitución.`
             : `${detail} Consumo estimado: ${(delta / (meter.unit === 'L' ? 1000 : 1)).toLocaleString('es-MX', { maximumFractionDigits: 6 })} m³.`;

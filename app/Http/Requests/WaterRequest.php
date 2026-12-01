@@ -2,10 +2,32 @@
 
 namespace App\Http\Requests;
 
+use App\Support\DecimalInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 class WaterRequest extends FormRequest
 {
+    /** Acepta cantidades como 4.866 o 4.866,5 en lecturas y metas; un texto no numérico falla en la regla "numeric". */
+    protected function prepareForValidation(): void
+    {
+        if (in_array($this->route('operation'), ['reading', 'target'], true) && $this->has('value')) {
+            $this->merge(['value' => DecimalInput::parse($this->input('value')) ?? $this->input('value')]);
+        }
+    }
+
+    public function messages(): array
+    {
+        return [
+            'value.required' => 'Captura el valor de la lectura.',
+            'value.numeric' => 'El valor debe ser un número, por ejemplo 4.866 o 4.885,5.',
+            'value.decimal' => 'El valor admite hasta 6 decimales.',
+            'value.min' => 'El valor no puede ser negativo.',
+            'meter.required' => 'Elige un medidor.',
+            'at.required' => 'Indica la fecha y hora de la lectura.',
+            'unit.required' => 'Elige la unidad de la lectura.',
+        ];
+    }
+
     public function rules(): array
     {
         $value = 'required|numeric|decimal:0,6|min:0|max:9999999999';

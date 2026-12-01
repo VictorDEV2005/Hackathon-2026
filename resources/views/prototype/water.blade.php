@@ -28,6 +28,10 @@
         @if (session('status')) <p role="status">{{ session('status') }}</p> @endif
         @if ($errors->any()) <p role="alert">{{ $errors->first() }}</p> @endif
 
+        @if (isset($registered))
+            @include('prototype.water-reading')
+        @else
+
         @if ($section === 'reportes')
             <section class="panel"><h2>Tipo de reporte</h2>
                 <a class="text-link" href="{{ route('prototype.show', ['section' => 'reportes', ...$filters, 'report_type' => 'water_summary']) }}">Consumo, costos y metas</a> ·
@@ -56,9 +60,9 @@
                 <section class="panel" id="capturar-lectura" data-reading-estimates="{{ json_encode($estimates, JSON_THROW_ON_ERROR) }}">
                     <h2>Capturar lectura manual</h2>
                     @include('prototype.water-form', ['operation' => 'reading', 'fields' => [
-                        ['meter', 'Medidor', 'select', $captureMeter, ['' => 'Elige un medidor'] + $meters->map(fn ($meter) => $facilities[$meter->facility_id].' · '.$meter->name.' ('.$meter->unit.')')->all()],
-                        ['at', 'Fecha y hora local', 'datetime-local'], ['value', 'Valor', 'number'],
-                        ['unit', 'Unidad', 'select', 'm3', ['m3' => 'm³', 'L' => 'Litros']],
+                        ['meter', 'Medidor', 'select', $captureMeter, ['' => 'Elige un medidor'] + $meters->map(fn ($meter) => $facilities[$meter->facility_id].' · '.$meter->name.' ('.$meter->unit.')')->all(), true],
+                        ['at', 'Fecha y hora local', 'datetime-local', null, null, true], ['value', 'Valor', 'decimal', null, null, true],
+                        ['unit', 'Unidad', 'select', 'm3', ['m3' => 'm³', 'L' => 'Litros'], true],
                         ['baseline', 'Motivo de nueva línea base', 'select', '', ['' => 'Lectura normal', 'reset' => 'Reinicio', 'replacement' => 'Sustitución']],
                         ['evidence', 'Fotografía', 'file'], ['notes', 'Observaciones', 'textarea'],
                     ]])
@@ -134,6 +138,7 @@
             @include('prototype.water-members')
         @elseif (in_array($section, ['alertas', 'incidencias'], true))
             @include('prototype.water-followup')
+        @endif
         @endif
     </div>
 @endsection

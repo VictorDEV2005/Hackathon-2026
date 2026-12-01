@@ -122,3 +122,5 @@ WHERE external_event_id LIKE 'sim-iot-%'
 ORDER BY read_at DESC
 LIMIT 20;
 ```
+
+Para cargar además los medidores de prototipo MED-001 (Planta Norte), MED-021 (Planta Bajío) y MED-034 (Centro Logístico) de Grupo Horizonte, con lecturas de octubre y noviembre de 2026, ejecuta `php artisan db:seed --class=MeterDemoSeeder`. El seeder llama primero a `HidroMapDemoSeeder`, reemplaza las lecturas de esos tres medidores y se puede repetir. Las horas locales se convierten a UTC con la zona horaria de la organización.

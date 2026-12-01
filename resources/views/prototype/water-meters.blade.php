@@ -1,8 +1,8 @@
 @php
     $meterFields = fn ($meter = null) => [
-        ['id', '', 'hidden', $meter?->id], ['facility', 'Instalación', 'select', $meter?->facility_id ?? $context['facility'], $facilities],
+        ['id', '', 'hidden', $meter?->id], ['facility', 'Instalación', 'select', $meter?->facility_id ?? $context['facility'], $facilities, true],
         ['area', 'Área', 'select', $meter?->area_id, ['' => 'Sin área'] + $areas->map(fn ($area) => $facilities[$area->facility_id].' · '.$area->name)->all()],
-        ['code', 'Identificador', 'text', $meter?->code], ['name', 'Nombre', 'text', $meter?->name],
+        ['code', 'Identificador', 'text', $meter?->code, null, true], ['name', 'Nombre', 'text', $meter?->name, null, true],
         ['unit', 'Unidad', 'select', $meter?->unit ?? 'm3', ['m3' => 'm³', 'L' => 'Litros']],
         ['type', 'Tipo', 'select', $meter?->meter_type ?? 'cumulative', ['cumulative' => 'Acumulativo', 'interval' => 'Por intervalo']],
         ['method', 'Captura', 'select', $meter?->capture_method ?? 'manual', ['manual' => 'Manual', 'automatic' => 'Automática']],
@@ -59,6 +59,17 @@
         </details>
     @endif
     <section class="panel"><h2>Historial · {{ $selectedMeter->name }}</h2>
+        <form method="get" action="{{ route('prototype.show', 'medidores') }}">
+            <input type="hidden" name="meter" value="{{ $selectedMeter->id }}">
+            <input type="hidden" name="installation" value="{{ $context['facility'] }}">
+            <input type="hidden" name="month" value="{{ $filters['month'] }}">
+            <label>Desde <input type="date" name="from" value="{{ $historyRange['from'] }}"></label>
+            <label>Hasta <input type="date" name="to" value="{{ $historyRange['to'] }}"></label>
+            <button class="button">Filtrar</button>
+            @if ($historyRange['from'] || $historyRange['to'])
+                <a class="text-link" href="{{ route('prototype.show', ['section' => 'medidores', 'meter' => $selectedMeter->id, ...$filters]) }}">Quitar filtro</a>
+            @endif
+        </form>
         <p>Última lectura {{ $readings->onFirstPage() ? ($readings->first()?->reading_value ?? 'sin datos') : 'en la primera página' }} {{ $selectedMeter->unit }}</p>
         <div class="environment-table-scroll"><table>
             <thead><tr><th>Fecha y hora</th><th>Lectura</th><th>Consumo (m³)</th><th>Observaciones</th><th>Evidencia</th></tr></thead>
