@@ -15,7 +15,7 @@ class ExampleTest extends TestCase
         $this->withoutVite();
 
         $this->actingAs(User::factory()->make());
-        $this->get('/')->assertRedirect(route('prototype.show', 'dashboard'));
+        $this->get('/')->assertOk()->assertSee('Ingresar al sistema');
         $this->get(route('login'))->assertRedirect(route('prototype.show', 'dashboard'));
 
         $this->get('/presas')
@@ -31,11 +31,17 @@ class ExampleTest extends TestCase
         $this->get('/presas/desconocida')->assertNotFound();
     }
 
-    public function test_guests_see_the_login_first_and_cannot_open_internal_pages(): void
+    public function test_guests_see_the_public_page_first_and_cannot_open_internal_pages(): void
     {
         $this->withoutVite();
 
         $this->get('/')
+            ->assertOk()
+            ->assertSee('Ingresar al sistema')
+            ->assertSee('href="'.route('login', [], false).'"', false)
+            ->assertDontSee('Navegación principal');
+
+        $this->get(route('login'))
             ->assertOk()
             ->assertSee('Iniciar sesión')
             ->assertSee('Recuperar contraseña')
@@ -51,10 +57,9 @@ class ExampleTest extends TestCase
         $this->post(route('login.company.store'), ['company' => 1])->assertRedirect(route('login'));
     }
 
-    public function test_the_advanced_service_requires_login(): void
+    public function test_unknown_prototype_section_returns_not_found(): void
     {
         $this->withoutVite();
-        $this->get('/prototipo/hydromap-3d')->assertRedirect(route('login'));
         $this->actingAs(User::factory()->make());
         $this->get('/prototipo/no-existe')->assertNotFound();
     }

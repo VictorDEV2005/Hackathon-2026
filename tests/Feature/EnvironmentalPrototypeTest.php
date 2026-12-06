@@ -64,6 +64,7 @@ class EnvironmentalPrototypeTest extends TestCase
         }
 
         $this->assertSame('pgsql', DB::connection()->getDriverName());
+        $this->withoutVite();
         Storage::fake('local');
         DB::beginTransaction();
 
@@ -74,7 +75,7 @@ class EnvironmentalPrototypeTest extends TestCase
             $this->actingAs($owner);
             $this->postOperation('point', [
                 'installation' => $facility, 'name' => 'Descarga de prueba', 'destination' => 'Alcantarillado',
-                'volume' => '12.5', 'parameters' => ['pH', 'DQO', 'Temperatura'],
+                'volume' => '12.5', 'parameters' => ['pH', 'Temperatura', 'Grasas y aceites'],
             ])->assertOk();
             $point = DB::table('discharge_points')->where('facility_id', $facility)->value('id');
 
@@ -87,9 +88,15 @@ class EnvironmentalPrototypeTest extends TestCase
             ];
             $this->postOperation('measurement', array_replace($measurement, ['unit' => 'mg/L']))
                 ->assertUnprocessable()->assertJsonValidationErrors('unit');
+            $this->postOperation('measurement', array_replace($measurement, ['parameter' => 'Turbidez']))
+                ->assertUnprocessable()->assertJsonValidationErrors('parameter');
             $this->assertDatabaseMissing('sample_results', ['discharge_point_id' => $point]);
             $this->postOperation('measurement', $measurement)
                 ->assertOk()->assertJsonPath('measurements.0.evaluation.label', 'Pendiente de evaluación');
+            $this->get(route('prototype.show', ['section' => 'medidores', 'installation' => $facility]))
+                ->assertOk()->assertSee('Calidad del agua')->assertSee('pH · adimensional')
+                ->assertSee('Temperatura · °C')->assertSee('Grasas y aceites · mg/L')->assertSee('8.70')
+                ->assertDontSee('Costo de referencia')->assertDontSee('Turbidez · NTU');
 
             $criterion = [
                 'point' => $point, 'parameter' => 'pH', 'from' => '2026-11-30', 'until' => '2026-11-30',

@@ -17,6 +17,7 @@ El repositorio contiene una base Laravel con un catálogo de presas de demostrac
 - [Arquitectura y modelo de datos](docs/arquitectura.md)
 - [Paleta y sistema visual](docs/diseno-visual.md)
 - [Configuración local y verificación](docs/desarrollo-local.md)
+- [Arranque en GitHub Codespaces con Supabase](docs/desarrollo-local.md#usar-github-codespaces-con-supabase)
 
 ## Stack
 

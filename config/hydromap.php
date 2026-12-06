@@ -46,12 +46,6 @@ return [
             ],
         ],
         [
-            'label' => 'Servicios avanzados',
-            'items' => [
-                ['label' => 'HidroMap 3D', 'slug' => 'hydromap-3d'],
-            ],
-        ],
-        [
             'label' => 'Administración',
             'items' => [
                 ['label' => 'Usuarios y roles', 'slug' => 'usuarios'],

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Policies\EnvironmentalPolicy;
 use App\Policies\WaterPolicy;
-use App\Services\OrganizationSubscription;
 use App\Services\WaterWorkspace;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -72,12 +71,6 @@ class PrototypeController extends Controller
             'historical' => false,
             'description' => 'Directorio, acreditaciones y solicitudes de muestreo.',
         ],
-        'hydromap-3d' => [
-            'title' => 'HidroMap 3D',
-            'category' => 'Servicios avanzados',
-            'historical' => false,
-            'description' => 'Explorador geoespacial de capas hídricas y ambientales.',
-        ],
         'usuarios' => [
             'title' => 'Usuarios y roles',
             'category' => 'Administración',
@@ -108,9 +101,6 @@ class PrototypeController extends Controller
         return view('prototype.show', [
             'environmentalPolicy' => $environmentalPolicy,
             'navigationMembership' => $navigationMembership,
-            'plan' => isset($navigationMembership->organization_id)
-                ? app(OrganizationSubscription::class)->activePlan($navigationMembership->organization_id)
-                : null,
             'waterPolicy' => app(WaterPolicy::class),
             'page' => ['slug' => $section, ...self::PAGES[$section]],
             'dashboardMetrics' => [
