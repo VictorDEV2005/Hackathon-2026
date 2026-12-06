@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\WaterRequest;
 use App\Policies\WaterPolicy;
 use App\Services\EnvironmentalFollowup;
-use App\Services\OrganizationSubscription;
+use App\Services\EnvironmentalWorkspace;
+use App\Services\SurveyModels;
 use App\Services\WaterAnalytics;
 use App\Services\WaterReports;
 use App\Services\WaterWorkspace;
@@ -25,7 +26,7 @@ class WaterController extends Controller
         private WaterAnalytics $analytics,
         private WaterReports $reports,
         private EnvironmentalFollowup $followup,
-        private OrganizationSubscription $subscriptions,
+        private SurveyModels $surveyModels,
         private WaterPolicy $waterPolicy,
     ) {}
 
@@ -35,7 +36,6 @@ class WaterController extends Controller
         $scoped = fn (string $table) => $this->workspace->scoped($context, $table);
         $section = $page['slug'];
         abort_unless($this->waterPolicy->canOpenSection($context['membership'], $section), 403);
-        $plan = $this->subscriptions->activePlan($context['organization']->id);
         $role = $context['membership']->role;
         $members = collect();
         if (in_array($role, ['admin', 'manager', 'environmental_lead'], true) && in_array($section, ['usuarios', 'instalaciones', 'alertas', 'incidencias'], true)) {
@@ -56,7 +56,7 @@ class WaterController extends Controller
                 'rates' => $scoped('water_rates')->latest('effective_from')->limit(100)->get(),
                 'summary' => $this->analytics->summary($context),
             ],
-            'hydromap-3d' => [],
+            'hydromap-3d' => ['surveyModel' => $this->surveyModels->latest($context)],
             'alertas' => ['alerts' => $scoped('alerts')
                 ->when($request->filled('priority'), fn ($query) => $query->where('priority', $request->string('priority')->toString()))
                 ->when($request->filled('status'), fn ($query) => $query->where('status', $request->string('status')->toString()))
@@ -83,7 +83,7 @@ class WaterController extends Controller
         }
         $notifications = $scoped('alerts')->where('status', 'open')->latest('detected_at')->limit(5)->get();
 
-        return view('prototype.water', $data + compact('context', 'page', 'role', 'members', 'notifications', 'plan') + ['waterPolicy' => $this->waterPolicy]);
+        return view('prototype.water', $data + compact('context', 'page', 'role', 'members', 'notifications') + ['waterPolicy' => $this->waterPolicy]);
     }
 
     public function store(WaterRequest $request, string $operation): RedirectResponse
@@ -135,9 +135,8 @@ class WaterController extends Controller
         $role = $context['membership']->role;
         $members = collect();
         $notifications = $this->workspace->scoped($context, 'alerts')->where('status', 'open')->latest('detected_at')->limit(5)->get();
-        $plan = $this->subscriptions->activePlan($context['organization']->id);
 
-        return view('prototype.water', compact('registered', 'context', 'page', 'role', 'members', 'notifications', 'plan') + ['waterPolicy' => $this->waterPolicy]);
+        return view('prototype.water', compact('registered', 'context', 'page', 'role', 'members', 'notifications') + ['waterPolicy' => $this->waterPolicy]);
     }
 
     public function report(Request $request, int $id): StreamedResponse
@@ -178,6 +177,10 @@ class WaterController extends Controller
 
         return [
             'meters' => $meters, 'selectedMeter' => $meters->get($selected), 'readings' => $readings, 'historyRange' => $range,
+            'qualityMeasurements' => app(EnvironmentalWorkspace::class)->latestQualityMeasurements(
+                $context['organization']->id, $context['facility'] ? collect([$context['facility']]) : $context['facilities']->keys(),
+            ),
+            'qualityUnits' => EnvironmentalWorkspace::UNITS,
             'latestReadings' => $this->latestReadings($scoped, $meters),
             'areas' => $scoped('facility_areas')->orderBy('name')->get()->keyBy('id'),
             'meterAlerts' => $selected ? $scoped('alerts')->where('meter_id', $selected)->latest('detected_at')->limit(10)->get() : collect(),

@@ -22,6 +22,8 @@ async function initializeEnvironment(root) {
     const { installations, units } = data;
     context.replaceChildren(new Option('Toda la empresa', 'company'),
         ...Object.entries(installations).map(([id, label]) => new Option(label, id)));
+    const selectedInstallation = new URLSearchParams(window.location.search).get('installation');
+    if (selectedInstallation && Object.hasOwn(installations, selectedInstallation)) context.value = selectedInstallation;
 
     async function request(operation, input) {
         const endpoint = root.dataset.endpoint;
@@ -184,8 +186,17 @@ async function initializeEnvironment(root) {
 
     function updateParameters(elements) {
         if (elements.parameter) {
-            options(elements.parameter, (pointFor(elements.point.value)?.parameters ?? []).map((name) => [name, name]));
+            const applicable = pointFor(elements.point.value)?.parameters ?? [];
+            options(elements.parameter, applicable.filter((name) => Object.hasOwn(units, name)).map((name) => [name, name]));
+            updateUnit(elements);
         }
+    }
+
+    function updateUnit(elements) {
+        if (!elements.unit || !elements.parameter) return;
+        const unit = units[elements.parameter.value];
+        options(elements.unit, unit ? [[unit, unit]] : [], 'Selecciona el parámetro');
+        elements.unit.value = unit ?? '';
     }
 
     const pointForm = root.querySelector('[data-environment-form="point"]');
@@ -222,7 +233,7 @@ async function initializeEnvironment(root) {
     forms.forEach((form) => {
         const fields = form.elements;
         fields.point?.addEventListener('change', () => updateParameters(fields));
-        options(fields.unit, Array.from(new Set(Object.values(units)), (unit) => [unit, unit]));
+        fields.parameter?.addEventListener('change', () => updateUnit(fields));
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
             const input = new FormData(form);

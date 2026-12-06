@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-Usa PHP 8.3 o posterior con `pdo_pgsql`, Composer, Node.js con npm y una instancia local o de desarrollo de PostgreSQL. La base del proyecto se generó con Laravel 13 y PHP 8.4.
+Usa PHP 8.3 o posterior con `pdo_pgsql`, Composer, Node.js 20.19 o 22.12 en adelante según los requisitos de Vite, npm y PostgreSQL. La base del proyecto se generó con Laravel 13 y PHP 8.4.
 
 En el equipo de arranque, PHP y Composer están instalados fuera del `PATH`. Para habilitarlos en la terminal actual:
 
@@ -33,11 +33,35 @@ DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
 DB_DATABASE=hydromap
+DB_SCHEMA=public
 DB_USERNAME=hydromap_app
 DB_PASSWORD=
 ```
 
 Configura la contraseña local en `.env`. Si `php -m` no muestra `pdo_pgsql`, habilita la extensión en el archivo que indica `php --ini`. Para pruebas de integración, crea una base separada y configura `.env.testing` con `DB_CONNECTION=pgsql`. Comprueba el nombre de la base antes de ejecutar pruebas que reconstruyan el esquema.
+
+## Usar GitHub Codespaces con Supabase
+
+Abre el Codespace de la rama `DevOps` para probar la versión integrada. Desde la raíz, comprueba que `php --ri pdo_pgsql` muestre el controlador y ejecuta `composer install` y `npm ci`. Si todavía no existe `.env`, cópialo una vez con `cp .env.example .env` y ejecuta `php artisan key:generate`.
+
+Configura el host, puerto, usuario y contraseña del pooler de Supabase en el `.env` privado del Codespace. Conserva estos valores:
+
+```dotenv
+DB_CONNECTION=pgsql
+DB_DATABASE=postgres
+DB_SCHEMA=hydromap
+DB_SSLMODE=require
+```
+
+La base se llama `postgres` y el esquema de la aplicación se llama `hydromap`. Si hay una variable `DB_URL`, Laravel puede tomar la base de esa URL. Comprueba la configuración antes de iniciar la aplicación:
+
+```bash
+php artisan config:clear
+php artisan hidromap:check-database
+npm run start
+```
+
+La comprobación es de solo lectura y confirma la presencia de `users` y `organization_user` en el esquema activo. Para la base de Supabase que ya contiene los datos de HidroMap, este recorrido no requiere migraciones. Abre el puerto 8000 desde **Ports** y usa la URL reenviada.
 
 ## Iniciar y verificar
 
@@ -59,6 +83,19 @@ npm run build
 
 Considera completado el primer hito cuando la aplicación abra localmente, las migraciones se apliquen a PostgreSQL y el flujo básico de pruebas pase.
 
+## Cargar un modelo de HidroMap 3D
+
+Usa un GLB 2.0 con sus recursos incorporados. Para registrar el modelo demo de Planta Norte, con la base y los datos de demostración configurados, ejecuta:
+
+```bash
+php artisan hidromap:import-model /ruta/Presa-compacta.glb demo-horizonte NORTE
+npm run build
+```
+
+El comando guarda el GLB en almacenamiento privado y lo vincula al levantamiento de esa instalación. Si vuelves a importar el mismo archivo, reutiliza el registro existente. La fecha registrada corresponde a la importación. Cada entorno que use el disco local, incluido Codespaces, necesita su propia copia del archivo. El visor comprueba la membresía activa y el alcance de la instalación antes de servir el modelo.
+
+Para el archivo de demostración se redujo la malla y se comprimió con Draco. Las medidas y la georreferenciación del sitio requieren datos adicionales del levantamiento.
+
 ## Cargar datos de ejemplo
 
 Con PostgreSQL configurado y las migraciones aplicadas, ejecuta este seeder explícitamente en el entorno de demostración:
@@ -67,12 +104,14 @@ Con PostgreSQL configurado y las migraciones aplicadas, ejecuta este seeder expl
 php artisan db:seed --class=HidroMapDemoSeeder
 ```
 
-El seeder carga dos empresas ficticias, tres membresías, tres instalaciones, tres medidores, nueve lecturas y dos suscripciones con importes ilustrativos en MXN. Se puede ejecutar nuevamente sin duplicar los registros. Las cuentas usan correos reservados y contraseñas aleatorias. Los datos pueden revisarse en PostgreSQL mientras se implementan las interfaces.
+El seeder carga dos empresas ficticias, tres membresías, tres instalaciones, tres medidores y nueve lecturas. Se puede ejecutar nuevamente sin duplicar los registros. Las cuentas usan correos reservados y contraseñas aleatorias.
 
-- **Básico · Claragua.** Administrador \`claragua@hidromap-demo.example\`.
-- **Plan 2 · Grupo Horizonte.** Administrador \`admin@hidromap-demo.example\` y operador \`operador@hidromap-demo.example\`.
+- **Claragua.** Administradora `claragua@hidromap-demo.example`.
+- **Grupo Horizonte.** Administradora `admin@hidromap-demo.example` y operador `operador@hidromap-demo.example`.
 
-Consulta el plan en **Configuración**. Los administradores con alcance total gestionan membresías en **Usuarios y roles**.
+Consulta el alcance de la membresía en **Configuración**. Las personas administradoras con alcance total gestionan accesos en **Usuarios y roles**.
+
+Con esas cuentas y empresas preparadas, ejecuta `php artisan db:seed --class=HidroMapScenarioSeeder` para cargar puntos de descarga, criterios ficticios, mediciones, estudios, alertas, incidencias y reportes descargables. El escenario usa noviembre de 2026 para mediciones y reportes. Es reproducible y conserva las filas existentes. Los modelos 3D se cargan desde su archivo con el comando de importación de la sección correspondiente.
 
 ## Probar los flujos ambientales
 

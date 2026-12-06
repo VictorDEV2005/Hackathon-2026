@@ -30,7 +30,6 @@
             'incidencias' => 'M8 4H5v17h14V4h-3 M9 2h6v4H9z M8 11h8 M8 16h6',
             'reportes' => 'M6 3h8l4 4v14H6z M14 3v5h4 M9 17v-3 M12 17v-5 M15 17v-2',
             'laboratorios' => 'M9 3h6 M10 3v7l-6 9a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3 M8 15h8',
-            'hydromap-3d' => 'M12 3 3 8v8l9 5 9-5V8z M3 8l9 5 9-5 M12 13v8',
             'usuarios' => 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M13 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 21v-2a4 4 0 0 0-3-4 M17 4a3 3 0 0 1 0 6',
             'configuracion' => 'M4 7h16 M4 12h16 M4 17h16 M8 5v4 M15 10v4 M10 15v4',
         ];
@@ -46,7 +45,6 @@
         <nav class="sidebar-nav" aria-label="Navegación principal">
             @foreach ($navigation as $group)
                 @php($items = array_filter($group['items'], fn ($item) => match ($item['slug']) {
-                    'hydromap-3d' => (bool) ($plan->includes_3d ?? false),
                     'usuarios', 'configuracion' => $navigationMembership && $waterPolicy->canOpenSection($navigationMembership, $item['slug']),
                     default => true,
                 }))
