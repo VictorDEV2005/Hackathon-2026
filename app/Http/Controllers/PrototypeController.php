@@ -71,12 +71,6 @@ class PrototypeController extends Controller
             'historical' => false,
             'description' => 'Directorio, acreditaciones y solicitudes de muestreo.',
         ],
-        'hydromap-3d' => [
-            'title' => 'HidroMap 3D',
-            'category' => 'Servicios avanzados',
-            'historical' => false,
-            'description' => 'Explora los modelos tridimensionales de tus instalaciones.',
-        ],
         'usuarios' => [
             'title' => 'Usuarios y roles',
             'category' => 'Administración',

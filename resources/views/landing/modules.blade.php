@@ -12,7 +12,7 @@
         </article>
         <article class="module-card">
             <h3>Servicios avanzados</h3>
-            <p>HidroMap 3D, levantamientos, fotogrametría, sensores e integración con medidores inteligentes.</p>
+            <p>Levantamientos, fotogrametría, sensores e integración con medidores inteligentes.</p>
         </article>
     </div>
 </section>

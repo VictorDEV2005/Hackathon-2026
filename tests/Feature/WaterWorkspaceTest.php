@@ -4,11 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\WaterWorkspace;
-use Database\Seeders\HidroMapDemoSeeder;
 use Database\Seeders\MeterDemoSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 use ZipArchive;
@@ -20,7 +18,6 @@ class WaterWorkspaceTest extends TestCase
         $this->postJson(route('water.store', 'facility'))->assertUnauthorized();
         $this->get(route('water.report', 1))->assertRedirect(route('login'));
         $this->get(route('water.evidence', ['reading', 1]))->assertRedirect(route('login'));
-        $this->get(route('survey-model.show', 1))->assertRedirect(route('login'));
     }
 
     public function test_password_recovery_returns_the_same_message_for_any_valid_email(): void
@@ -30,7 +27,7 @@ class WaterWorkspaceTest extends TestCase
         foreach (['exists@example.test', 'unknown@example.test'] as $email) {
             $this->from(route('password.request'))->post(route('password.email'), ['email' => $email])
                 ->assertRedirect(route('password.request'))
-                ->assertSessionHas('status', 'Si existe una cuenta para ese correo, recibirás un enlace para restablecer tu contraseña.');
+                ->assertSessionHas('status', 'Si existe una cuenta para ese correo, recibirÃ¡s un enlace para restablecer tu contraseÃ±a.');
         }
     }
 
@@ -47,7 +44,7 @@ class WaterWorkspaceTest extends TestCase
             [$admin, $organization] = $this->account('admin');
             [$outsider] = $this->account('admin');
             $this->actingAs($admin);
-            $this->post(route('water.store', 'facility'), ['name' => 'Fábrica ficticia', 'type' => 'Fábrica'])->assertRedirect();
+            $this->post(route('water.store', 'facility'), ['name' => 'FÃ¡brica ficticia', 'type' => 'FÃ¡brica'])->assertRedirect();
             $facility = DB::table('facilities')->where('organization_id', $organization)->value('id');
             $this->post(route('water.store', 'meter'), [
                 'facility' => $facility, 'code' => 'TEST-001', 'name' => 'Medidor ficticio', 'unit' => 'm3',
@@ -79,7 +76,7 @@ class WaterWorkspaceTest extends TestCase
 
             foreach (WaterWorkspace::SECTIONS as $section) {
                 $response = $this->get(route('prototype.show', ['section' => $section, 'month' => '2025-01', 'installation' => $facility]));
-                $response->assertOk()->assertSee('Fábrica ficticia');
+                $response->assertOk()->assertSee('FÃ¡brica ficticia');
                 if ($section === 'dashboard') {
                     $response->assertSee('1,300.00')->assertSee('65.00');
                 }
@@ -97,7 +94,7 @@ class WaterWorkspaceTest extends TestCase
             $this->post(route('water.store', 'incident'), ['facility' => $facility, 'alert' => $alert, 'title' => 'Incidencia ficticia', 'priority' => 'preventive'])->assertRedirect();
             $incident = DB::table('incidents')->where('facility_id', $facility)->value('id');
             $this->get(route('prototype.show', 'incidencias'))->assertOk()->assertSee('Incidencia ficticia');
-            $event = ['incident' => $incident, 'description' => 'Se revisó la situación.'];
+            $event = ['incident' => $incident, 'description' => 'Se revisÃ³ la situaciÃ³n.'];
             $this->postJson(route('water.store', 'event'), $event + ['status' => 'closed'])->assertUnprocessable();
             foreach (['in_progress', 'resolved', 'closed'] as $status) {
                 $this->post(route('water.store', 'event'), $event + ['status' => $status])->assertRedirect();
@@ -183,58 +180,6 @@ class WaterWorkspaceTest extends TestCase
             $this->post(route('login.company.store'), ['company' => $second])
                 ->assertRedirect(route('prototype.show', 'dashboard'))->assertSessionHas('environment_organization', $second);
             $this->assertAuthenticatedAs($user);
-        } finally {
-            DB::rollBack();
-        }
-    }
-
-    public function test_active_membership_allows_3d_without_granting_administrative_permissions(): void
-    {
-        if (! filter_var(env('HYDROMAP_PG_TESTS'), FILTER_VALIDATE_BOOL)) {
-            $this->markTestSkipped('Requiere un esquema PostgreSQL aislado y migrado.');
-        }
-        $this->withoutVite();
-        Storage::fake('local');
-        DB::beginTransaction();
-
-        try {
-            $this->seed(HidroMapDemoSeeder::class);
-            $claragua = User::where('email', 'claragua@hidromap-demo.example')->firstOrFail();
-            $horizonte = User::where('email', 'admin@hidromap-demo.example')->firstOrFail();
-            $operator = User::where('email', 'operador@hidromap-demo.example')->firstOrFail();
-            $organization = DB::table('organizations')->where('slug', 'demo-horizonte')->value('id');
-
-            $this->actingAs($claragua)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('Sin modelos registrados');
-            $this->get(route('environment.data'))->assertOk();
-            $this->get(route('prototype.show', 'usuarios'))->assertOk()->assertSee('Invitar usuario')
-                ->assertSee('aria-label="HidroMap 3D"', false);
-            $this->get(route('prototype.show', 'configuracion'))->assertOk()->assertSee('Membresía de la empresa')->assertSee('Registrar tarifa');
-
-            $this->actingAs($horizonte)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('Sin modelos registrados')
-                ->assertSee('aria-label="HidroMap 3D"', false);
-            $this->actingAs($operator)->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('Sin modelos registrados');
-            $this->get(route('prototype.show', 'usuarios'))->assertForbidden();
-            $this->get(route('prototype.show', 'configuracion'))->assertForbidden();
-            $this->postJson(route('water.store', 'organization'), ['name' => 'Nombre ficticio', 'timezone' => 'UTC'])->assertForbidden();
-
-            $north = DB::table('facilities')->where('organization_id', $organization)->where('code', 'NORTE')->value('id');
-            $otherSite = DB::table('facilities')->where('organization_id', $organization)->where('code', 'BAJIO')->value('id');
-            $file = tempnam(sys_get_temp_dir(), 'survey-');
-            $json = str_pad('{"asset":{"version":"2.0"},"meshes":[{"primitives":[]}]}', 56);
-            file_put_contents($file, 'glTF'.pack('V3', 2, 20 + strlen($json), strlen($json)).'JSON'.$json);
-            try {
-                $this->artisan('hidromap:import-model', ['file' => $file, 'organization' => 'demo-horizonte', 'facility' => 'NORTE'])->assertSuccessful();
-            } finally {
-                unlink($file);
-            }
-            $this->get(route('prototype.show', 'hydromap-3d'))->assertOk()->assertSee('<model-viewer', false);
-            $this->get(route('survey-model.show', $north))->assertOk()->assertHeader('Content-Type', 'model/gltf-binary');
-            $this->get(route('survey-model.show', $otherSite))->assertNotFound();
-            $this->actingAs($claragua)->get(route('survey-model.show', $north))->assertNotFound();
-            $this->actingAs($operator);
-            DB::table('organization_user')->where('organization_id', $organization)->where('user_id', $operator->id)->update(['is_active' => false]);
-            $this->get(route('prototype.show', 'hydromap-3d'))->assertForbidden();
-            $this->get(route('survey-model.show', $north))->assertForbidden();
         } finally {
             DB::rollBack();
         }

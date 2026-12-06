@@ -6,7 +6,6 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use RuntimeException;
 
 class HidroMapDemoSeeder extends Seeder
@@ -44,17 +43,28 @@ class HidroMapDemoSeeder extends Seeder
     private function member(Connection $db, int $organization, string $email, string $name, string $role, string $scope): int
     {
         $user = $db->table('users')->where('email', $email)->value('id');
+        $password = Hash::make('Demo.HidroMap2026');
 
         if ($user === null) {
-            $db->table('users')->insertOrIgnore([
-                'email' => $email, 'name' => $name, 'password' => Hash::make(Str::random(40)),
+            $db->table('users')->insert([
+                'name' => $name, 'email' => $email, 'password' => $password,
+                'created_at' => now(), 'updated_at' => now(),
             ]);
             $user = $db->table('users')->where('email', $email)->value('id');
+        } else {
+            $db->table('users')->where('id', $user)->update([
+                'name' => $name, 'password' => $password, 'updated_at' => now(),
+            ]);
         }
 
-        $db->table('organization_user')->insertOrIgnore([
-            'organization_id' => $organization, 'user_id' => $user, 'role' => $role, 'facility_scope' => $scope,
-        ]);
+        $db->table('organization_user')->upsert(
+            [[
+                'organization_id' => $organization, 'user_id' => $user, 'role' => $role,
+                'facility_scope' => $scope, 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
+            ]],
+            ['organization_id', 'user_id'],
+            ['role', 'facility_scope', 'is_active', 'updated_at'],
+        );
 
         return (int) $user;
     }

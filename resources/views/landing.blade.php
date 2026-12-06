@@ -13,13 +13,6 @@
     @include('landing.hero')
     @include('landing.modules')
     @include('landing.preview')
-    <section id="hidromap-3d" class="section">
-        @include('prototype.survey-viewer', [
-            'modelTitle' => 'Explora la presa en HidroMap 3D',
-            'modelUrl' => asset('models/presa-demo.glb'),
-            'modelLoading' => 'lazy',
-        ])
-    </section>
     @include('landing.membresia')
     @include('landing.contact')
 </body>

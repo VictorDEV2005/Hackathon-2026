@@ -4,6 +4,8 @@ La página pública es el punto de entrada para visitantes. Tras iniciar sesión
 
 ## Navegación
 
+El visor HidroMap 3D se abre desde el espacio autenticado cuando hay un modelo disponible para una instalación autorizada.
+
 - **General** · Dashboard e Instalaciones.
 - **Gestión hídrica** · Consumo de agua, Medidores y Aguas residuales.
 - **Gestión ambiental** · Cumplimiento normativo, Alertas e Incidencias.

@@ -42,6 +42,39 @@
             @include('prototype.water-summary')
         @endif
 
+        @if ($section === 'dashboard')
+            <div class="dashboard-hero">
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Resumen ejecutivo</p>
+                            <h2>Estado general de {{ $context['organization']->name }}</h2>
+                        </div>
+                        <span class="status-pill {{ ($summary['progress'] ?? 0) > 100 ? 'notice' : 'positive' }}">{{ ($summary['progress'] ?? 0) > 100 ? 'Requiere atención' : 'En seguimiento' }}</span>
+                    </div>
+                    <p class="section-note">Vista consolidada del periodo {{ $context['start']->translatedFormat('F Y') }} para {{ $context['facility'] ? ($context['facilities'][$context['facility']]->name ?? 'la instalación seleccionada') : 'todas las instalaciones autorizadas' }}.</p>
+                    <div class="hero-kpi-list">
+                        <div class="hero-kpi"><span>Instalaciones en alcance</span><strong>{{ $summary['facilities']->count() }}</strong></div>
+                        <div class="hero-kpi"><span>Alertas abiertas</span><strong>{{ $summary['environment']['alerts'] ?? 0 }}</strong></div>
+                        <div class="hero-kpi"><span>Incidencias activas</span><strong>{{ $summary['environment']['incidents'] ?? 0 }}</strong></div>
+                        <div class="hero-kpi"><span>Cumplimiento ambiental</span><strong>{{ ($summary['environment']['within'] ?? null) === null ? 'Sin datos' : number_format($summary['environment']['within'], 1).'%' }}</strong></div>
+                    </div>
+                </section>
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="eyebrow">Prioridades</p>
+                            <h2>Lo que conviene revisar</h2>
+                        </div>
+                    </div>
+                    <div class="water-data-row"><span>Consumo total del periodo</span><strong>{{ $summary['consumption'] === null ? 'Sin datos' : number_format($summary['consumption'], 2).' m³' }}</strong></div>
+                    <div class="water-data-row"><span>Costo estimado</span><strong>{{ $summary['cost'] === null ? 'Sin datos' : '$'.number_format($summary['cost'], 2).' MXN' }}</strong></div>
+                    <div class="water-data-row"><span>Proyección de cierre</span><strong>{{ $summary['projection'] === null ? 'Sin datos' : number_format($summary['projection'], 2).' m³' }}</strong></div>
+                    <div class="water-data-row"><span>Próximo muestreo</span><strong>{{ collect($summary['environment']['sampling'] ?? [])->first()[1] ?? 'Sin programación' }}</strong></div>
+                </section>
+            </div>
+        @endif
+
         @if ($section === 'dashboard' || ($section === 'reportes' && $context['reportType'] === 'environment_summary'))
             <section class="panel"><h2>Seguimiento ambiental</h2>
                 @php($environment = $summary['environment'])
@@ -109,18 +142,6 @@
             @include('prototype.water-meters')
         @elseif ($section === 'configuracion')
             @include('prototype.water-settings')
-        @elseif ($section === 'hydromap-3d')
-            @if ($surveyModel ?? null)
-                @include('prototype.survey-viewer', [
-                    'modelTitle' => $context['facilities'][$surveyModel->facility_id]->name,
-                    'modelUrl' => route('survey-model.show', $surveyModel->facility_id, false),
-                ])
-            @else
-                <section class="panel">
-                    <h2>Sin modelos registrados</h2>
-                    <p>Cuando haya un levantamiento disponible para una instalación autorizada, aparecerá en el visor.</p>
-                </section>
-            @endif
         @elseif ($section === 'reportes')
             <section class="panel"><h2>Exportar resumen del periodo</h2>
                 @include('prototype.water-form', ['operation' => 'report', 'filters' => $filters + ['report_type' => $context['reportType']], 'submit' => 'Generar reporte', 'fields' => [

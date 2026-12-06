@@ -57,10 +57,9 @@ class ExampleTest extends TestCase
         $this->post(route('login.company.store'), ['company' => 1])->assertRedirect(route('login'));
     }
 
-    public function test_the_advanced_service_requires_login(): void
+    public function test_unknown_prototype_section_returns_not_found(): void
     {
         $this->withoutVite();
-        $this->get('/prototipo/hydromap-3d')->assertRedirect(route('login'));
         $this->actingAs(User::factory()->make());
         $this->get('/prototipo/no-existe')->assertNotFound();
     }
