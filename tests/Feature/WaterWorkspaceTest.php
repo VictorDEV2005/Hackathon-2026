@@ -27,7 +27,7 @@ class WaterWorkspaceTest extends TestCase
         foreach (['exists@example.test', 'unknown@example.test'] as $email) {
             $this->from(route('password.request'))->post(route('password.email'), ['email' => $email])
                 ->assertRedirect(route('password.request'))
-                ->assertSessionHas('status', 'Si existe una cuenta para ese correo, recibirÃ¡s un enlace para restablecer tu contraseÃ±a.');
+                ->assertSessionHas('status', 'Si existe una cuenta para ese correo, recibirás un enlace para restablecer tu contraseña.');
         }
     }
 
@@ -44,7 +44,7 @@ class WaterWorkspaceTest extends TestCase
             [$admin, $organization] = $this->account('admin');
             [$outsider] = $this->account('admin');
             $this->actingAs($admin);
-            $this->post(route('water.store', 'facility'), ['name' => 'FÃ¡brica ficticia', 'type' => 'FÃ¡brica'])->assertRedirect();
+            $this->post(route('water.store', 'facility'), ['name' => 'Fábrica ficticia', 'type' => 'Fábrica'])->assertRedirect();
             $facility = DB::table('facilities')->where('organization_id', $organization)->value('id');
             $this->post(route('water.store', 'meter'), [
                 'facility' => $facility, 'code' => 'TEST-001', 'name' => 'Medidor ficticio', 'unit' => 'm3',
@@ -76,7 +76,7 @@ class WaterWorkspaceTest extends TestCase
 
             foreach (WaterWorkspace::SECTIONS as $section) {
                 $response = $this->get(route('prototype.show', ['section' => $section, 'month' => '2025-01', 'installation' => $facility]));
-                $response->assertOk()->assertSee('FÃ¡brica ficticia');
+                $response->assertOk()->assertSee('Fábrica ficticia');
                 if ($section === 'dashboard') {
                     $response->assertSee('1,300.00')->assertSee('65.00');
                 }
@@ -94,7 +94,7 @@ class WaterWorkspaceTest extends TestCase
             $this->post(route('water.store', 'incident'), ['facility' => $facility, 'alert' => $alert, 'title' => 'Incidencia ficticia', 'priority' => 'preventive'])->assertRedirect();
             $incident = DB::table('incidents')->where('facility_id', $facility)->value('id');
             $this->get(route('prototype.show', 'incidencias'))->assertOk()->assertSee('Incidencia ficticia');
-            $event = ['incident' => $incident, 'description' => 'Se revisÃ³ la situaciÃ³n.'];
+            $event = ['incident' => $incident, 'description' => 'Se revisó la situación.'];
             $this->postJson(route('water.store', 'event'), $event + ['status' => 'closed'])->assertUnprocessable();
             foreach (['in_progress', 'resolved', 'closed'] as $status) {
                 $this->post(route('water.store', 'event'), $event + ['status' => $status])->assertRedirect();
