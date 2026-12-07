@@ -11,7 +11,7 @@
             @if ($errors->any())
                 <p role="alert">{{ $errors->first() }}</p>
             @endif
-            <form action="{{ route('environment.login') }}" method="post">
+            <form action="{{ route('environment.login', [], false) }}" method="post">
                 @csrf
                 <label>Correo<input name="email" type="email" autocomplete="username" value="{{ old('email') }}" required></label>
                 <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>

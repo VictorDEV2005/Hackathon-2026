@@ -1,5 +1,6 @@
 import './bootstrap';
 import './environment';
+import './survey-viewer';
 
 const readingPanel = document.querySelector('[data-reading-estimates]');
 if (readingPanel) {
@@ -9,7 +10,7 @@ if (readingPanel) {
 
     // Misma regla que el servidor: "4.866" son 4866, "4.866,5" son 4866.5 y "4885.5" son 4885.5.
     const parseReading = (input) => {
-        let text = String(input).replace(/[\sÂ ]/g, '');
+        let text = String(input).replace(/[\s ]/g, '');
         if (text.includes(',')) text = text.replace(/\./g, '').replace(',', '.');
         else if (/^\d{1,3}(\.\d{3})+$/.test(text)) text = text.replace(/\./g, '');
         return /^\d+(\.\d+)?$/.test(text) ? Number(text) : null;
@@ -23,10 +24,10 @@ if (readingPanel) {
         }
         fields.unit.value = meter.unit;
         const previous = meter.previous;
-        const unit = meter.unit === 'm3' ? 'mÂ³' : 'L';
+        const unit = meter.unit === 'm3' ? 'm³' : 'L';
         const detail = previous === null ? 'Sin lectura anterior.' : `Lectura anterior: ${previous} ${unit}.`;
         if (meter.type === 'cumulative' && (previous === null || fields.baseline.value)) {
-            estimate.textContent = `${detail} La captura se registra como lÃ­nea base.`;
+            estimate.textContent = `${detail} La captura se registra como línea base.`;
             return;
         }
         if (fields.value.value === '') {
@@ -35,13 +36,13 @@ if (readingPanel) {
         }
         const current = parseReading(fields.value.value);
         if (current === null) {
-            estimate.textContent = `${detail} Escribe un nÃºmero vÃ¡lido, por ejemplo 4.866 o 4.885,5.`;
+            estimate.textContent = `${detail} Escribe un número válido, por ejemplo 4.866 o 4.885,5.`;
             return;
         }
         const delta = current - (meter.type === 'cumulative' ? Number(previous) : 0);
         estimate.textContent = delta < 0
-            ? `${detail} Revisa el valor o confirma reinicio o sustituciÃ³n.`
-            : `${detail} Consumo estimado: ${(delta / (meter.unit === 'L' ? 1000 : 1)).toLocaleString('es-MX', { maximumFractionDigits: 6 })} mÂ³.`;
+            ? `${detail} Revisa el valor o confirma reinicio o sustitución.`
+            : `${detail} Consumo estimado: ${(delta / (meter.unit === 'L' ? 1000 : 1)).toLocaleString('es-MX', { maximumFractionDigits: 6 })} m³.`;
     };
     ['meter', 'value', 'baseline', 'unit'].forEach((field) => fields[field].addEventListener('input', updateReadingEstimate));
     updateReadingEstimate();
@@ -66,8 +67,8 @@ function syncNavigation() {
     sidebar.inert = isMobile && !isOpen;
     sidebarToggle.setAttribute('aria-expanded', String(isOpen));
     sidebarToggle.setAttribute('aria-label', isMobile
-        ? (isOpen ? 'Cerrar navegaciÃ³n' : 'Abrir navegaciÃ³n')
-        : (isOpen ? 'Contraer navegaciÃ³n' : 'Expandir navegaciÃ³n'));
+        ? (isOpen ? 'Cerrar navegación' : 'Abrir navegación')
+        : (isOpen ? 'Contraer navegación' : 'Expandir navegación'));
 }
 
 function closeMobileNavigation() {
@@ -143,7 +144,7 @@ document.querySelectorAll('[data-context-selector]').forEach((selector) => {
 
         const label = selector.options[selector.selectedIndex].text;
         contextNotice.textContent = selector.id === 'installation-selector' && document.querySelector('[data-environment]')
-            ? `InstalaciÃ³n seleccionada: ${label}.`
+            ? `Instalación seleccionada: ${label}.`
             : `${label} seleccionado. El cambio es solo visual; se muestran datos ficticios.`;
     });
 });
@@ -152,6 +153,6 @@ document.querySelectorAll('[data-demo-action]').forEach((button) => {
     button.addEventListener('click', () => {
         if (!demoAnnouncer || !(button instanceof HTMLButtonElement)) return;
 
-        demoAnnouncer.textContent = button.dataset.demoAction ?? 'AcciÃ³n de demostraciÃ³n completada.';
+        demoAnnouncer.textContent = button.dataset.demoAction ?? 'Acción de demostración completada.';
     });
 });
