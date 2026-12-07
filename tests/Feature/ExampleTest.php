@@ -63,4 +63,15 @@ class ExampleTest extends TestCase
         $this->actingAs(User::factory()->make());
         $this->get('/prototipo/no-existe')->assertNotFound();
     }
+
+    public function test_login_form_posts_to_a_relative_path_behind_the_https_proxy(): void
+    {
+        $this->withoutVite();
+
+        $this->withHeaders(['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'hidromap.example'])
+            ->get('/acceso-ambiental')
+            ->assertOk()
+            ->assertSee('action="/acceso-ambiental"', false)
+            ->assertDontSee('action="http://', false);
+    }
 }
