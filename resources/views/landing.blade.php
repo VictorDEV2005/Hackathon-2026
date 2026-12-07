@@ -16,7 +16,7 @@
     <section id="hidromap-3d" class="section">
         @include('prototype.survey-viewer', [
             'modelTitle' => 'Explora la presa en HidroMap 3D',
-            'modelUrl' => asset('models/presa-demo.glb'),
+            'modelUrl' => '/models/presa-demo.glb',
             'modelLoading' => 'lazy',
         ])
     </section>

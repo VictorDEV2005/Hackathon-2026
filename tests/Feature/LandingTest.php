@@ -24,7 +24,7 @@ class LandingTest extends TestCase
             $this->get($path)
                 ->assertOk()
                 ->assertSee('<model-viewer', false)
-                ->assertSee('src="'.asset('models/presa-demo.glb').'"', false);
+                ->assertSee('src="/models/presa-demo.glb"', false);
         }
 
         $this->assertFileExists(public_path('models/presa-demo.glb'));
